@@ -1,0 +1,9 @@
+/* Start from a goal (js/goal.js): the lift you want sits on top, the ideas group by whether they reach it */
+.thr .gk { font-size: 12px; color: var(--t50); line-height: 16px; }
+.ideas.goal .gg { display: flex; flex-direction: column; }
+.ideas.goal .gg + .gg { margin-top: 12px; }
+.ideas.goal .gh, .ideas.goal .gs { position: relative; z-index: 1; background: var(--card); }   /* the goal line breaks under each group name */
+.ideas.goal .gh { display: flex; align-items: baseline; gap: 8px; padding-top: 8px; font-size: 16px; font-weight: 500; line-height: 24px; }
+.ideas.goal .gh em { font-style: normal; font-size: 12px; color: var(--t50); line-height: 16px; }
+.ideas.goal .gs { font-size: 12px; color: var(--t50); line-height: 16px; padding-bottom: 4px; }
+.ideas.goal .legend .lg { width: 2px; height: 12px; background: var(--acc); }

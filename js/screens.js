@@ -9,6 +9,7 @@ export function startScreen() {
   return top() + `<main class="page">
   <section class="hero"><svg class="hero-art" viewBox="0 0 358 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><defs><filter id="heroNoise" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feColorMatrix in="n" type="saturate" values="0" result="m"/><feComponentTransfer in="m" result="a"><feFuncA type="linear" slope="0.4" intercept="0"/></feComponentTransfer><feComposite in="a" in2="SourceGraphic" operator="in" result="g"/><feBlend in="SourceGraphic" in2="g" mode="overlay"/></filter><linearGradient id="heroBlk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0466BB"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="heroMix" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0466BB"/><stop offset="1" stop-color="#FF4710"/></linearGradient></defs><rect x="196" y="132" width="162" height="168" fill="#0466BB"/><rect x="196" y="144" width="112" height="20" fill="#EA6905"/><rect x="196" y="184" width="112" height="20" fill="#EA6905"/><rect x="196" y="224" width="112" height="20" fill="#EA6905"/><rect x="196" y="264" width="112" height="20" fill="#EA6905"/><rect x="308" y="132" width="50" height="168" fill="url(#heroBlk)" filter="url(#heroNoise)"/><rect x="132" y="216" width="64" height="84" fill="url(#heroMix)" filter="url(#heroNoise)"/></svg><div><small>For designers who ship onboarding and paywalls</small><strong>Will your test see your change?</strong></div></section>
   <div class="stack">${pick(G.plan, 'Plan a test', 'How bold your change must be to show up, how long the test runs, the day you decide. A few questions.', 'area')}
+  ${pick(G.goal, 'Start from a goal', 'Pick the lift you want. See which changes are bold enough and how long the test runs.', 'goal')}
   ${pick(G.read, 'Read a finished test', 'Win, loss or too early to tell, with the likely range. Same terms as the plan.', 'results')}</div>
   <p class="fine" style="text-align:center;margin:0">Free. What you type stays on this page.</p></main>`;
 }
@@ -227,16 +228,16 @@ export function facts30() {
   if (!open) return `<div class="plans-inline"><span class="lab">Last 30 days</span><div class="pi-box">${head}</div></div>`;
   return `<div class="plans-inline open"><span class="lab">Last 30 days</span><div class="pi-box open">${head}<div class="pi-body facts">${idx.map((i) => railSlider(lab[i], ks[i])).join('')}</div></div></div>`;
 }
-export function controls() {
+export function controls(goalPage) {   // the goal page asks for the lift first and has no What changes in B or Goal (it is always a win)
   const onb = S.area === 'onboarding';
   const dec = decideOptions(S.area).map((v) => [v, { money: 'Revenue', paid: 'Conversion', trials: 'Trials' }[v]]);
   // order (owner, 2026-11-02): what you test → what decides it → the goal → your numbers for that metric → how traffic is split
   return `<div class="controls">${seg('Testing', 'area', [['onboarding', 'Onboarding'], ['paywall', 'Paywall']])}
-  ${whatField(planOf(S))}
+  ${goalPage ? railSlider('The lift you want', 'target') : whatField(planOf(S))}
   ${onb || S.decide !== 'money' ? seg('Free trial', 'trial', [[0, 'None'], [3, '3 days'], [7, '7 days'], [14, '14+']]) : plansInline()}
   ${facts30()}
   ${seg('Decide on', 'decide', dec)}<span class="hint">${DECIDE_HINT[S.area][S.decide] || ''}</span>
-  ${seg('Goal', 'goal', [['win', 'Find a win'], ['notworse', 'Not worse']])}
+  ${goalPage ? '' : seg('Goal', 'goal', [['win', 'Find a win'], ['notworse', 'Not worse']])}
   ${railSlider('Traffic in test', 'traffic')}
   ${seg('Versions', 'versions', [[2, 'A/B'], [3, 'A/B/C']])}
   ${S.versions === 2 ? seg('Split A / B', 'split', [[50, '50/50'], [70, '70/30'], [80, '80/20'], [90, '90/10']]) : ''}</div>`;
