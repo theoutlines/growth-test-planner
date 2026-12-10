@@ -9,10 +9,10 @@ export const S = fresh();
 export const READ = { A: {}, B: {}, C: {}, billed: true };
 export const LETTERS = () => (S.versions === 3 ? ['A', 'B', 'C'] : ['A', 'B']);
 export let UI = { overlay: null, idea: -1, tone: 'Friendly', readPlan: false, readError: '' };
-export const ROUTES = ['', 'area', 'traffic', 'starts', 'conv', 'trial', 'test', 'share', 'results', 'verdict', 'share-result', 'quarter'];
+export const ROUTES = ['', 'area', 'traffic', 'starts', 'conv', 'trial', 'test', 'share', 'results', 'verdict', 'share-result', 'quarter', 'tried', 'running', 'build'];
 export const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
-export const KEYS = { hi: 'whatId', h: 'what', a: 'area', v: 'views', c: 'conv', u: 'users', r: 'trialRate', pr: 'paidRate', tv: 'trialView', t: 'trial', s: 'traffic', sp: 'split', k: 'versions', d: 'decide', g: 'goal', w: 'weeks', st: 'start', tg: 'target', qg: 'qgoal', qb: 'qby' };
+export const KEYS = { hi: 'whatId', h: 'what', a: 'area', v: 'views', c: 'conv', u: 'users', r: 'trialRate', pr: 'paidRate', tv: 'trialView', t: 'trial', s: 'traffic', sp: 'split', k: 'versions', d: 'decide', g: 'goal', w: 'weeks', st: 'start', tg: 'target', qg: 'qgoal', qb: 'qby', qt: 'qtried', qr: 'qrun', qw: 'qbuild' };
 // plans in a link: w6.99-50-3_y39.99-50-3 (type letter, price, share, trial days)
 export const TL = { week: 'w', month: 'm', year: 'y', once: 'o' }, LT = { w: 'week', m: 'month', y: 'year', o: 'once' };
 export const plansOut = (pl) => pl.map((x) => `${TL[x.t]}${x.p}-${Math.round(x.s)}-${x.tr}`).join('_');
@@ -43,6 +43,9 @@ export function fromQuery(qs) {
   if (![2, 3].includes(S.versions)) S.versions = 2;
   if (![50, 70, 80, 90].includes(S.split)) S.split = 50;
   if (!(S.qgoal > 0 && S.qgoal <= 100)) S.qgoal = 20;
+  if (![1, 2, 4].includes(S.qbuild)) S.qbuild = 2;
+  S.qtried = String(S.qtried).split(',').filter((id) => IDEAS[S.area].some((x) => x.id === id)).join(',');
+  if (!S.qtried.split(',').includes(S.qrun)) S.qrun = '';
   S.traffic = Math.max(1, Math.min(100, Math.round(S.traffic) || 100));
   if (!decideOptions(S.area).includes(S.decide)) S.decide = decideOptions(S.area)[0];   // a link with only a=onboarding still has a choice picked
   if (q.has('pl')) S.plans = plansIn(q.get('pl')) || fresh().plans;

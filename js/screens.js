@@ -33,7 +33,7 @@ export function convScreen() {
   const onb = S.area === 'onboarding', t = hasTrial();
   return top() + `<main class="page q">${heading('How many of them paid?', t ? 'The same 30 days, payments after the free trial included.' : 'The same 30 days.')}
   ${bigValue(onb ? 'opaid30' : 'paid30')}
-  <div class="grow"></div>${UI.flow === 'quarter' ? nav('Show my quarter', STEPS().length, 'quarter', t ? 'starts' : 'trial') : nav('Show my test', STEPS().length, 'test', t ? 'starts' : 'trial')}</main>`;
+  <div class="grow"></div>${UI.flow === 'quarter' ? nav('Next: what you tried', STEPS().indexOf('conv') + 1, 'tried', t ? 'starts' : 'trial') : nav('Show my test', STEPS().length, 'test', t ? 'starts' : 'trial')}</main>`;
 }
 export function trialScreen() {
   const onb = S.area === 'onboarding';
@@ -237,6 +237,7 @@ export function controls(quarter) {   // the quarter page has no What changes in
   ${onb || S.decide !== 'money' ? seg('Free trial', 'trial', [[0, 'None'], [3, '3 days'], [7, '7 days'], [14, '14+']]) : plansInline()}
   ${facts30()}
   ${seg('Decide on', 'decide', dec)}<span class="hint">${DECIDE_HINT[S.area][S.decide] || ''}</span>
+  ${quarter ? seg('Build B', 'qbuild', [[1, 'A week'], [2, 'Two weeks'], [4, 'A month']]) : ''}
   ${quarter ? '' : seg('Goal', 'goal', [['win', 'Find a win'], ['notworse', 'Not worse']])}
   ${railSlider('Traffic in test', 'traffic')}
   ${seg('Versions', 'versions', [[2, 'A/B'], [3, 'A/B/C']])}
