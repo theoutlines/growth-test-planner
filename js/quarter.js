@@ -116,7 +116,7 @@ function chainBlock(q) {
   return `<section class="card qtl"><div class="qaxis">${months.map((d) => `<span style="left:${x(d)}%">${d.toLocaleDateString('en-US', { month: 'short' })}</span>`).join('')}<b class="qd" style="left:${x(q.by)}%"></b></div>
   <div class="qrows">${rows}</div>
   ${room >= 4 ? `<p class="qroom">About ${room} weeks left after ${md(last.end)}: room for a retest or an idea of your own.</p>` : ''}
-  <span class="legend">${built ? '<span><i class="b"></i>Building B</span>' : ''}<span><i style="background:#FFF"></i>Traffic</span>${q.p0.wait || q.p0.watch ? '<span><i style="background:rgba(255,255,255,.35)"></i>Waiting for trials and refunds</span>' : ''}<span><i style="background:var(--acc);width:2px;height:12px"></i>Your date</span><span><b class="qk2">+%</b>Lowest published result${q.reach && q.wins ? `, orange: the win${q.wins > 1 ? 's' : ''} your goal needs` : ''}</span></span></section>`;
+  <span class="legend">${built ? '<span><i class="b"></i>Building B</span>' : ''}<span><i style="background:#FFF"></i>Traffic</span>${q.p0.wait || q.p0.watch ? '<span><i class="w"></i>Waiting for trials and refunds</span>' : ''}<span><i style="background:var(--acc);width:2px;height:12px"></i>Your date</span><span><b class="qk2">+%</b>Lowest published result${q.reach && q.wins ? `, orange: the win${q.wins > 1 ? 's' : ''} your goal needs` : ''}</span></span></section>`;
 }
 function answersBlock(q) {
   const n = tried().length, bits = [n ? `${n} tried` : 'nothing tried yet', ...(q.run ? ['1 running now'] : []), `B takes ${{ 1: 'a week', 2: 'two weeks', 4: 'a month' }[S.qbuild]}`];

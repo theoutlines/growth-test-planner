@@ -21,7 +21,7 @@
 .qk2 { font-size: 12px; font-weight: 500; }
 .qbar { grid-column: 1 / -1; position: relative; height: 12px; border-radius: 2px; background: var(--s07); }
 .qbar i { position: absolute; top: 0; bottom: 0; background: var(--w); }
-.qbar i.w { background: rgba(255,255,255,.35); }
+.qbar i.w, .legend i.w { background: rgba(255,255,255,.35); }
 .qd { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--acc); }   /* your date: a mark on each bar, never across the text */
 .qaxis .qd { top: 0; bottom: 0; }
 .qlist { display: flex; flex-direction: column; padding: 4px 16px; }
