@@ -37,7 +37,7 @@ export const DEFAULTS = {
   goal: 'win',            // win | notworse
   weeks: 4,
   start: '',             // ISO date; empty = next Monday (whole weeks from a clean start)
-  qgoal: 20,             // plan a quarter: the lift wanted by the date, % (draft, branch quarter-plan)
+  qgoal: 20,             // plan a quarter: the lift wanted by the date, %
   qby: '',               // plan a quarter: ISO date; empty = the end of the first quarter with 8+ weeks left
   qtried: '',            // plan a quarter: ids of ideas the team already tried, comma-separated (won or lost, both leave the plan)
   qrun: '',              // plan a quarter: the id of the idea being tested now, or ''

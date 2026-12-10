@@ -1,4 +1,4 @@
-/* Plan a quarter (js/quarter.js, draft): two short questions, then goal and date on top, the tests as a timeline, the rest as lists */
+/* Plan a quarter (js/quarter.js): two short questions, then goal and date on top, the tests as a timeline, the rest as lists */
 .thr .qk, .qlab { font-size: 12px; line-height: 16px; color: var(--t50); }
 .thr .qlab { margin-top: 8px; }
 .thr .qlab + .weeks { margin-top: 0; }

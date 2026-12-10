@@ -1,4 +1,4 @@
-// Plan a quarter (draft, branch quarter-plan): a goal with a date → the tests from the ideas library that fit before it,
+// Plan a quarter: a goal with a date → the tests from the ideas library that fit before it,
 // each sized to see its idea's lowest published result with the user's own 30-day numbers.
 // Two short questions first (owner, 2026-12-10): which ideas the team already tried (won or lost, both leave the plan) and which one runs now.
 // Lifts are what other apps published, never a forecast: the page adds them up only "if each wins at its low end".
