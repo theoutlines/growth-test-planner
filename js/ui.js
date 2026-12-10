@@ -135,7 +135,7 @@ export const heading = (h, sub) => `<div class="heading"><h1>${h}</h1>${sub ? `<
 export const sec = (t, sub) => `<div class="sec"><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
 // questions follow the funnel (draft facts30): what you test → what it sells → people → trial starts (only with a trial) → paid
 export const hasTrial = () => (S.area === 'onboarding' ? S.trial > 0 : S.plans.some((x) => planTrial(x) > 0));
-export const STEPS = () => ['area', 'traffic', 'trial', ...(hasTrial() ? ['starts'] : []), 'conv'];
+export const STEPS = () => ['area', 'traffic', 'trial', ...(hasTrial() ? ['starts'] : []), 'conv', ...(UI.flow === 'quarter' ? ['tried', ...(S.qtried ? ['running'] : []), 'build'] : [])];   // plan a quarter adds what the team tried and how long B takes
 export const nav = (label, step, next, back) => { const of = STEPS().length, u = 100 / of; return `<div class="nav"><button class="back" data-go="${back}" aria-label="Back to the previous question">${I.back}</button><button class="next${step >= of ? ' full' : ''}" data-go="${next}" aria-label="${label} (question ${step} of ${of} answered)">${step < of ? `<i style="width:${step * u}%;--fill-from:${Math.max(0, (UI.lastStep ?? step - 1)) * u}%"></i>` : ''}<span>${label}</span></button></div>`; };
 export const pick = (glyph, t, sub, goTo) => `<button class="pick" data-go="${goTo}"><span>${glyph}</span><span><b>${t}</b><em>${sub}</em></span>${I.chev}</button>`;
 

@@ -39,6 +39,9 @@ export const DEFAULTS = {
   start: '',             // ISO date; empty = next Monday (whole weeks from a clean start)
   qgoal: 20,             // plan a quarter: the lift wanted by the date, % (draft, branch quarter-plan)
   qby: '',               // plan a quarter: ISO date; empty = the end of the first quarter with 8+ weeks left
+  qtried: '',            // plan a quarter: ids of ideas the team already tried, comma-separated (won or lost, both leave the plan)
+  qrun: '',              // plan a quarter: the id of the idea being tested now, or ''
+  qbuild: 2,             // plan a quarter: weeks to build version B: 1 | 2 | 4
   whatId: '',            // the idea picked in What changes in B (an id from data.js), 'other', or ''
   what: '',              // what changes in B, in the team's words (goes into the plan card, share text and verdict)
   // paywall plans: type (week | month | year | once), price, share of buyers (weights, shown as %), free-trial days
