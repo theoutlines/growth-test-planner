@@ -55,6 +55,7 @@ EXEMPT = CFG.get('exempt', {})
 CAPTURE = set(CFG.get('capture', []))
 PENDING = {k: tuple(v) for k, v in CFG.get('pending', {}).items()}
 SKIP_VARS = set(CFG.get('skip_vars', ['--sans', '--mono']))
+ALLOW_EM = set(CFG.get('allow_em', []))   # only the system's VersionLetter is sized in em (owner, 2026-12-10)
 
 def norm(c):
     c = c.strip().lower().replace(' ', '')
@@ -126,7 +127,7 @@ def check_decls(where, sel, body, colors, shadows, shadow_colors=frozenset()):
                     bad.append(f'{where} {sel} {{{k}}}: named colour {w}; use a token value')
             if 'hsl' in plain or 'oklch' in plain or 'lab(' in plain:
                 bad.append(f'{where} {sel} {{{k}}}: {v}: only token hex or rgba values')
-        if k not in ('letter-spacing',) and re.search(r'(?<![\w.])[\d.]+r?em\b', v):
+        if k not in ('letter-spacing',) and not any(match(sel, a) for a in ALLOW_EM) and re.search(r'(?<![\w.])[\d.]+r?em\b', v):
             bad.append(f'{where} {sel} {{{k}: {v}}}: em/rem lengths are not in the system; use px on the 4px grid')
         for c in re.findall(r'#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)', v):
             n = norm(c)

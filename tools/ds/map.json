@@ -220,7 +220,7 @@
   "valbox": "Sheet",
   "verdict": "Verdict",
   "vhead": "Verdict",
-  "vl": "Verdict",
+  "vl": "VersionLetter",
   "vs": "design-system components/planner.css",
   "vsbar": "design-system components/planner.css",
   "vshead": "design-system components/planner.css",
@@ -239,6 +239,8 @@
   "win": "Verdict",
   "wrap": "design-system components/page.css",
   "zero": "Verdict",
-  "zone": "IdeasChart"
+  "zone": "IdeasChart",
+  "reach": "WarningLine",
+  "ri": "WarningLine"
  }
 }

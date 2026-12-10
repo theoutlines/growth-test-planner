@@ -19,5 +19,8 @@
  "skip_vars": [
   "--sans",
   "--mono"
+ ],
+ "allow_em": [
+  "b.vl.vl"
  ]
 }

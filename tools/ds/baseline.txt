@@ -1,9 +1,2 @@
 # Findings from before the design-system check came in (2026-12-10). Each waits for the owner: fix it, or move the case into the system.
 # Remove lines as they are fixed; never add new ones.
-styles.css b.vl.vl {min-width: 1.4em}: em/rem lengths are not in the system; use px on the 4px grid
-styles.css b.vl.vl {padding: .15em .3em}: em/rem lengths are not in the system; use px on the 4px grid
-styles.css b.vl.vl {border-radius: .35em}: em/rem lengths are not in the system; use px on the 4px grid
-styles.css b.vl.vl {font-size: .8em}: em/rem lengths are not in the system; use px on the 4px grid
-styles.css b.vl.vl {vertical-align: .1em}: em/rem lengths are not in the system; use px on the 4px grid
-styles.css .reach: not in the design system (tools/ds/map.json); draft it, get the owner’s check, add it to the design system, then map it
-styles.css .ri: not in the design system (tools/ds/map.json); draft it, get the owner’s check, add it to the design system, then map it
