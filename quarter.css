@@ -1,0 +1,33 @@
+/* Plan a quarter (js/quarter.js, draft): goal and date on top, the tests as a timeline, the rest as lists */
+.thr .qk, .qlab { font-size: 12px; line-height: 16px; color: var(--t50); }
+.thr .qlab { margin-top: 8px; }
+.thr .qlab + .weeks { margin-top: 0; }
+.weeks.q3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.qpick { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 56px; border-radius: 12px; background: var(--s07); cursor: pointer; }
+.qpick b { font-size: 16px; font-weight: 500; line-height: 24px; }
+.qpick > span { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; opacity: .65; line-height: 16px; }
+.qpick.on { background: var(--w); color: var(--bg); }
+.qpick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.qtl { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.qaxis { position: relative; height: 16px; font-size: 12px; line-height: 16px; color: var(--t50); }
+.qaxis span { position: absolute; top: 0; padding-left: 4px; border-left: 1px solid var(--s07); }
+.qrows { position: relative; display: flex; flex-direction: column; gap: 16px; }
+.qrow { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; text-align: left; width: 100%; }
+.qrow .qt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qrow .qt b { font-size: 16px; font-weight: 500; line-height: 24px; }
+.qrow .qt span { font-size: 12px; line-height: 16px; color: var(--t60); }
+.qrow .qsum { font-size: 16px; font-weight: 500; line-height: 24px; }
+.qrow .qsum.on, .qk2 { color: var(--acc); }
+.qk2 { font-size: 12px; font-weight: 500; }
+.qbar { grid-column: 1 / -1; position: relative; height: 12px; border-radius: 2px; background: var(--s07); }
+.qbar i { position: absolute; top: 0; bottom: 0; background: var(--w); }
+.qbar i.w { background: rgba(255,255,255,.35); }
+.qd { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--acc); }   /* your date: a mark on each bar, never across the text */
+.qaxis .qd { top: 0; bottom: 0; }
+.qlist { display: flex; flex-direction: column; padding: 4px 16px; }
+.qrest { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; text-align: left; width: 100%; }
+.qrest + .qrest { border-top: 1px solid var(--s07); }
+.qrest b { font-size: 16px; font-weight: 500; line-height: 24px; }
+.qrest span { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 12px; line-height: 16px; color: var(--t60); }
+.qnote { margin: 4px 0 0; }
+.qroom { margin: 0; font-size: 12px; line-height: 16px; color: var(--t60); }

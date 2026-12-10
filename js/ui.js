@@ -33,6 +33,7 @@ export const G = {
   onboarding: `<svg width="64" height="88" viewBox="0 0 64 88" aria-hidden="true"><rect width="64" height="88" rx="10" fill="#2C2C2C"/><rect x="10" y="10" width="13" height="4" fill="#FFF"/><rect x="25.5" y="10" width="13" height="4" fill="#FFF"/><rect x="41" y="10" width="13" height="4" fill="#4A4A4A"/><rect x="10" y="21" width="36" height="7" fill="#FFF"/><rect x="10" y="35" width="44" height="12" fill="#4A4A4A"/><rect x="10" y="51" width="44" height="12" fill="${ACC}"/><rect x="10" y="67" width="44" height="12" fill="#4A4A4A"/></svg>`,
   paywall: `<svg width="64" height="88" viewBox="0 0 64 88" aria-hidden="true"><rect width="64" height="88" rx="10" fill="#2C2C2C"/><rect x="10" y="12" width="40" height="7" fill="#FFF"/><rect x="10" y="23" width="28" height="4" fill="#4A4A4A"/><rect x="10" y="36" width="21" height="28" fill="${ACC}"/><rect x="33" y="36" width="21" height="28" fill="#4A4A4A"/><rect x="14" y="42" width="10" height="4" fill="#FFF"/><rect x="37" y="42" width="10" height="4" fill="#7A7A7A"/><rect x="10" y="70" width="44" height="10" fill="#FFF"/></svg>`,
   plan: `<svg width="64" height="88" viewBox="0 0 64 88" aria-hidden="true"><rect width="64" height="88" rx="10" fill="#2C2C2C"/><rect x="10" y="12" width="36" height="7" fill="#FFF"/><rect x="10" y="23" width="24" height="4" fill="#4A4A4A"/><rect x="10" y="38" width="24" height="14" fill="#FFF"/><rect x="36" y="38" width="8" height="14" fill="${ACC}"/><rect x="46" y="38" width="8" height="14" fill="#4A4A4A"/><rect x="10" y="62" width="44" height="14" fill="${ACC}"/></svg>`,
+  quarter: `<svg width="64" height="88" viewBox="0 0 64 88" aria-hidden="true"><rect width="64" height="88" rx="10" fill="#2C2C2C"/><rect x="10" y="12" width="34" height="7" fill="#FFF"/><rect x="10" y="23" width="24" height="4" fill="#4A4A4A"/><rect x="10" y="38" width="16" height="8" fill="#FFF"/><rect x="26" y="50" width="12" height="8" fill="#FFF"/><rect x="38" y="62" width="10" height="8" fill="#4A4A4A"/><rect x="47" y="34" width="3" height="42" fill="${ACC}"/></svg>`,
   read: `<svg width="64" height="88" viewBox="0 0 64 88" aria-hidden="true"><rect width="64" height="88" rx="10" fill="#2C2C2C"/><rect x="10" y="12" width="30" height="7" fill="#FFF"/><rect x="10" y="23" width="40" height="4" fill="#4A4A4A"/><rect x="10" y="49" width="44" height="2" fill="#4A4A4A"/><rect x="21" y="38" width="3" height="24" fill="#FFF"/><rect x="29" y="43" width="25" height="14" fill="${ACC}"/><rect x="10" y="68" width="44" height="10" fill="#4A4A4A"/></svg>`,
 };
 
@@ -143,13 +144,13 @@ export function trialText() {          // paywall: each plan has its own trial
   const t = [...new Set(S.plans.map(planTrial))];
   return t.length > 1 ? 'trials vary by plan' : t[0] ? `${t[0]}-day trial` : 'no trial';
 }
-export function summary(p) {
+export function summary(p, win) {   // win: the quarter page, always looking for a win
   const bits = S.area === 'onboarding' ? ['Onboarding', `${n0(S.users30)} new users in 30 days`, S.decide === 'paid' ? `${n0(S.opaid30)} paid` : `${n0(S.otrial30)} started a trial`] : ['Paywall', `${n0(S.views30)} saw it in 30 days`, S.decide === 'trials' ? `${n0(S.trial30)} started a trial` : `${n0(S.paid30)} paid`];
   bits.push(trialText());
   bits.push(`decide on ${{ money: 'revenue', paid: 'conversion', trials: 'trials' }[S.decide] || S.decide}`);   // the plan card no longer says it
   if (S.traffic !== 100) bits.push(`${S.traffic}% of traffic`);
   if (S.versions === 2 && S.split !== 50) bits.push(`${S.split}/${100 - S.split} split`);
   if (S.versions === 3) bits.push('A/B/C');
-  if (S.goal === 'notworse') bits.push('prove not worse');
+  if (S.goal === 'notworse' && !win) bits.push('prove not worse');
   return bits.join(' · ');
 }
