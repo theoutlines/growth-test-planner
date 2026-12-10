@@ -31,14 +31,15 @@ function headBlock(p, tg, w) {
   <div class="weeks" role="radiogroup" aria-label="The lift you want">${chips}</div></section>`;
 }
 
-// Ideas against the goal: the line sits at the goal, not at what the test catches.
+// Ideas against the goal: the line sits at the goal, not at what the test catches. No price ideas (owner, 2026-12-10):
+// the page stays on changes a designer decides.
 function goalIdeas(p, tg) {
-  const all = ideasFor(p).filter((r) => !r.lost), same = all.filter((r) => r.same), other = all.filter((r) => !r.same);
+  const all = ideasFor(p).filter((r) => !r.lost && !r.pricing), same = all.filter((r) => r.same), other = all.filter((r) => !r.same);
   const groups = [
     ['Usually bold enough', 'Even their lowest published result reaches the goal.', same.filter((r) => r.lo >= tg)],
     ['Sometimes reach it', 'Only their best results get there.', same.filter((r) => r.lo < tg && r.hi >= tg)],
     [`Too small for +${tg}% alone`, 'Pair one with a bolder change, or pick a smaller goal.', same.filter((r) => r.hi < tg)],
-    ['Measured on another metric', '', other],
+    ...(UI.allIdeas ? [['Measured on another metric', '', other]] : []),
   ].filter((g) => g[2].length);
   const max = Math.max(45, tg + 5, ...all.map((r) => r.hi + 3)), step = max > 60 ? 20 : 10, x = (v) => Math.max(0, Math.min(100, v / max * 100));
   const col = (pc) => `calc(var(--lc) + (100% - var(--lc)) * ${pc / 100})`;
@@ -49,7 +50,7 @@ function goalIdeas(p, tg) {
   <span class="line" style="left:${col(x(tg))}"></span>
   <div class="axis"><span></span><span>${ticks.map((v) => `<span class="tick" style="left:${x(v)}%;transform:translateX(${v ? '-50%' : '0'})">${v ? `+${v}%` : '0'}</span>`).join('')}</span></div>
   ${groups.map(([h, sub, rows]) => `<div class="gg"><span class="gh">${h}<em>${rows.length}</em></span>${sub ? `<span class="gs">${sub}</span>` : ''}${rows.map(row).join('')}</div>`).join('')}
-  </div><span class="legend"><span><i class="lg"></i>Your goal, +${tg}%</span><span><i class="lb"></i>Lowest to highest published result</span></span></section>`;
+  </div>${other.length ? `<button class="more" data-more-ideas>${UI.allIdeas ? 'Hide other metrics' : `Show ${other.length} measured on another metric`}</button>` : ''}<span class="legend"><span><i class="lg"></i>Your goal, +${tg}%</span><span><i class="lb"></i>Lowest to highest published result</span></span></section>`;
 }
 
 export function goalScreen() {
@@ -58,14 +59,14 @@ export function goalScreen() {
   const p = planOf({ ...S, goal: 'win', weeks: w || MAX_WEEKS });
   const plan = w ? `${sec('Your plan', `${n0(S.traffic)}% of ${p.onb ? 'new users' : 'viewers'}, about ${k100(p.perVersion)} per version`)}${planBlock(p)}` : '';
   const main = `<main class="page" id="main">${headBlock(p, tg, w)}${sec('Changes that usually lift it that much')}${goalIdeas(p, tg)}${plan}<div class="spacer-peek mobile-only"></div></main>`;
-  const pi = { ...p, thr: tg };   // the idea card judges ideas against the goal here
+  const pi = { ...p, thr: w ? tg : p.thr };   // the idea card judges ideas against what this test sees
   if (wide()) {
-    const extra = UI.overlay === 'idea' ? `<section class="float" role="dialog" aria-label="Idea details">${ideaCard(pi)}</section>` : '';
+    const extra = UI.overlay === 'idea' ? `<section class="float" role="dialog" aria-label="Idea details">${ideaCard(pi, true)}</section>` : '';
     return top() + main + `<aside class="rail" id="rail"><section class="card" style="padding:16px;display:flex;flex-direction:column;gap:16px">${controls(true)}</section></aside>` + extra;
   }
   let overlay = '';
   if (UI.overlay === 'edit') overlay = `<div class="scrim" data-close></div><div class="sheet" id="sheet"><div class="sheet-in"><span class="grab"></span><button class="sumrow" data-close aria-label="Close"><span><small>Your test</small><em>${summary(p, true)}</em></span><span class="icon-btn">${I.down}</span></button>${controls(true)}</div></div>`;
-  else if (UI.overlay === 'idea') overlay = `<div class="scrim" data-close></div><div class="sheet"><div class="sheet-in text"><span class="grab"></span>${ideaCard(pi)}</div></div>`;
+  else if (UI.overlay === 'idea') overlay = `<div class="scrim" data-close></div><div class="sheet"><div class="sheet-in text"><span class="grab"></span>${ideaCard(pi, true)}</div></div>`;
   const peek = `<div class="peek"><div><span class="grab"></span><button class="sumrow" data-overlay="edit" aria-label="Change your test"><span><small>Your test</small><em>${summary(p, true)}</em></span></button></div></div>`;
   return top() + main + peek + overlay;
 }

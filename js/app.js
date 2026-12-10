@@ -98,6 +98,7 @@ app.addEventListener('click', (e) => {
   if (el.dataset.planIdea) {
     count('ideaplan', el.dataset.planIdea);             // the idea's low end becomes the change to catch; the page shows the traffic it needs
     const it = ideasFor(planOf(S)).find((x) => x.id === el.dataset.planIdea); if (!it) return;
+    if (route().r === 'goal') { S.target = it.lo; save(); history.replaceState(null, '', '#/goal?' + toQuery()); return closeThen(() => { UI.overlay = null; render(); }); }   // the goal page: the idea's low end becomes the goal
     S.target = it.lo; UI.targetFrom = it.t; UI.bdOpen = true; save(); history.replaceState(null, '', '#/test?' + toQuery());
     return closeThen(() => { UI.overlay = null; render(); document.querySelector('.bydate')?.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); });
   }
