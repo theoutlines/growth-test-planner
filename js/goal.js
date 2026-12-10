@@ -31,10 +31,9 @@ function headBlock(p, tg, w) {
   <div class="weeks" role="radiogroup" aria-label="The lift you want">${chips}</div></section>`;
 }
 
-// Ideas against the goal: the line sits at the goal, not at what the test catches. No price ideas (owner, 2026-12-10):
-// the page stays on changes a designer decides.
+// Ideas against the goal: the line sits at the goal, not at what the test catches.
 function goalIdeas(p, tg) {
-  const all = ideasFor(p).filter((r) => !r.lost && !r.pricing), same = all.filter((r) => r.same), other = all.filter((r) => !r.same);
+  const all = ideasFor(p).filter((r) => !r.lost), same = all.filter((r) => r.same), other = all.filter((r) => !r.same);
   const groups = [
     ['Usually bold enough', 'Even their lowest published result reaches the goal.', same.filter((r) => r.lo >= tg)],
     ['Sometimes reach it', 'Only their best results get there.', same.filter((r) => r.lo < tg && r.hi >= tg)],

@@ -17,8 +17,6 @@ export const IDEAS = {
     { id: 'proof', t: 'Social proof on the paywall', r: { conv: [10, 30] }, fits: () => true, what: 'Rating, a few short reviews or a user count near the button.', trap: 'Stacked with a comparison table in one redesign, it lost. Test it alone.' },
     { id: 'visuals', t: 'Richer visuals or motion', r: { arpu: [16, 34], conv: [13, 27] }, fits: () => true, what: 'Animated hero or product preview instead of a static image.', trap: 'Adds load time; slow devices may lose more than they gain.' },
     { id: 'cta', t: 'Rewrite the button', r: { conv: [15, 30] }, fits: () => true, what: 'Button copy that says what happens next, e.g. “Start my free week”.', trap: 'One test behind this range. Cheap to try, easy to over-read.' },
-    { pricing: true, id: 'lifetime', t: 'Add a lifetime option', r: { arpu: [10, 15] }, fits: (c) => !c.once && c.plans < 4, what: 'A one-time plan next to annual, priced well above it.', trap: 'Can pull buyers off annual. Watch the plan mix.' },
-    { pricing: true, id: 'price', t: 'Raise the price in top markets', r: { arpu: [15, 25] }, fits: () => true, what: 'Higher prices in the US, Western Europe and similar markets.', trap: 'The same rise lost badly outside those markets. Test by region.' },
     { id: 'second', t: 'Offer right after the first paywall closes', r: { conv: [25, 30] }, fits: () => true, what: 'When someone closes the onboarding paywall, one more screen with a discount or another plan.', trap: 'Wins were mostly on iOS. After the main in-app paywall the same offer lost about half the revenue per user.' },
     { id: 'copy', t: 'Headline and copy tweaks', r: { conv: [3, 8], arpu: [1, 3] }, fits: () => true, what: 'New headline, button text, small reorders.', trap: 'Only about a third of visual or text-only tests lifted LTV at all (Adapty, 105,000 paywalls). Fold them into a bigger change.' },
     // Lost in published tests: shown only under “Show all”, at the bottom, never ranked or marked as caught
@@ -96,14 +94,6 @@ export const TESTS = {
     cta: [['Going', 'Trial starts +104% month over month', '“Trial for free” instead of “Sign up for free”. On the web.', 'https://abtest.design/tests/trial-for-free-cta', ''], // #67
       ['Unnamed app', 'Registration to trial 3% → 27%', '“Subscribe” → “Start your 7-day free trial”. Method not stated.', 'https://adapty.io/blog/how-to-build-app-onboarding-flows-that-convert/', '2025-11'], // #132
       ['Going Merry', '1.14% vs 0.78%', '“Continue” → “Start for $0.00”. Several changes at once.', 'https://adapty.io/case-studies/going-merry/', '2025-09']], // #121
-    lifetime: [['Dark Noise', 'Total initial conversions about +10%; lifetime +266%, annual −30%', 'All three plans shown by default, lifetime included.', 'https://www.revenuecat.com/blog/engineering/how-i-successfully-migrated-my-indie-app-to-revenuecat-paywalls/', '2024-01']], // U22
-    price: [['BuyBye', 'Conversions −19%, proceeds per user +25%', 'Yearly price raised 50%.', 'https://superwall.com/case-studies/buybye', '2026-04'], // #85
-      ['SellRaze', 'ARPU +10%', 'Annual price lowered from $59.99 to $44.99. A cut won here.', 'https://superwall.com/case-studies/sellraze', '2025-12'], // #84
-      ['Travel app (unnamed)', 'Conversion −5%', 'Price raised 30%.', 'https://adapty.io/case-studies/travel-app/', ''], // #59
-      ['PropGPT', 'Proceeds per user +47.5%, conversion slightly down', 'Weekly $6.99 → $9.99.', 'https://superwall.com/case-studies/propgpt', '2026-01'], // #91
-      ['Planner 5D', 'ARPU +83% (highest tier)', 'Three price tiers on the same paywall; prices not given.', 'https://superwall.com/case-studies/planner-5d', '2026-01'], // #90
-      ['Glam AI', 'Conversion 2.55% → 2.09%, ARPU flat', 'Year $59.99 → $79.99, week $8.99 → $11.99 for $800+ iPhone owners. Lost.', 'https://web.archive.org/web/20260909143308/https://adapty.io/blog/glam-ai-paywall-tests/', '2026-09'], // #107
-      ['AppDevLabs', 'Won, conversion flat', 'Annual $9.99 → $14.99.', 'https://adapty.io/case-studies/appdevlabs/', '2026-03']], // #117
     second: [['Rizz God', 'Onboarding conversion +10%, trial conversion +10%', 'A second paywall at the end of onboarding. Several changes at once.', 'https://superwall.com/case-studies/rizz-god', '2026-01']], // #21
     copy: [['Neos Kosmos', 'Conversion +16%', '“Support our work” copy instead of a benefits list. News, on the web.', 'https://abtest.design/tests/benefits-driven-vs-emotional-appeal-messaging', ''], // #69
       ['Unnamed (conference talk)', 'Conversion +54% or more', 'Paywall copy from features to outcomes. No method given.', 'https://growthgems.substack.com/p/growth-gems-127-onboarding-activation', '2025-07']], // #58
