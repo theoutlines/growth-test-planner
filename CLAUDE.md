@@ -13,4 +13,4 @@ CLAUDE.md longer than 3 KB.
 Public design rules for new pages: `DESIGN_RULES.md`.
 
 Design system: `python3 tools/ds/ds_check.py` (CI) checks every colour, size, line, shadow and class against
-The Outlines design system; `tools/ds/baseline.txt` lists old findings to fix, never add to it.
+The Outlines design system. Clean since 2026-12-10; a new case goes into the design system first.

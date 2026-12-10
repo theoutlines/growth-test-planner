@@ -1,2 +1,0 @@
-# Findings from before the design-system check came in (2026-12-10). Each waits for the owner: fix it, or move the case into the system.
-# Remove lines as they are fixed; never add new ones.
