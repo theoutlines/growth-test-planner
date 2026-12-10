@@ -4,6 +4,7 @@ import { READ, S, UI, fromQuery, go, legacyPlans, route, save, store, toQuery, w
 import { PEOPLE, SL, STEPS, pctOf, rangeText, setShare, valOf } from './ui.js';
 import { PLAN_DEF, areaScreen, convScreen, count, countOnce, ideasFor, sortPlans, startScreen, startsScreen, testScreen, trafficScreen, trialScreen } from './screens.js';
 import { shareScreen } from './share.js';
+import { quarterScreen } from './quarter.js';
 import { addFooter, num, readInputs, resultsScreen, swapMain, verdictScreen } from './verdict.js';
 import { PAGE, accToggle, afterPaint, closeThen, cssMs, layoutMix, morphNode, placePills, reduced } from './motion.js';
 
@@ -32,7 +33,7 @@ let lastPage = null;
 export function render() {
   const { r } = route();
   const sheet = document.getElementById('sheet'), st = sheet ? sheet.scrollTop : 0;
-  const html = { '': startScreen, area: areaScreen, traffic: trafficScreen, starts: startsScreen, conv: convScreen, trial: trialScreen, test: testScreen, share: () => shareScreen(false),
+  const html = { '': startScreen, area: areaScreen, traffic: trafficScreen, starts: startsScreen, conv: convScreen, trial: trialScreen, test: testScreen, quarter: quarterScreen, share: () => shareScreen(false),
     results: resultsScreen, verdict: verdictScreen, 'share-result': () => shareScreen(true) }[r]();
   const page = PAGE(r);
   const tmp = document.createElement('div'); tmp.innerHTML = html;
@@ -77,11 +78,11 @@ export function set(key, raw) {
   if (key === 'area' && !decideOptions(S.area).includes(S.decide)) S.decide = decideOptions(S.area)[0];
   save();
   const { r } = route();
-  if (['test', 'results', 'verdict'].includes(r)) history.replaceState(null, '', '#/' + r + '?' + toQuery(r === 'verdict'));
+  if (['test', 'quarter', 'results', 'verdict'].includes(r)) history.replaceState(null, '', '#/' + r + '?' + toQuery(r === 'verdict'));
   render();
 }
 
-export function planChanged() { save(); const { r } = route(); if (['test', 'results', 'verdict'].includes(r)) history.replaceState(null, '', '#/' + r + '?' + toQuery(r === 'verdict')); render(); }
+export function planChanged() { save(); const { r } = route(); if (['test', 'quarter', 'results', 'verdict'].includes(r)) history.replaceState(null, '', '#/' + r + '?' + toQuery(r === 'verdict')); render(); }
 app.addEventListener('click', (e) => { const pr = e.target.closest('[data-promo]'); if (pr) count('promo', pr.dataset.promo); });
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-bd-toggle],[data-plan-idea],[data-next-from],[data-plans-toggle],[data-facts-toggle],[data-plans-go],[data-bydate],[data-more-ideas],[data-go],[data-set],[data-plan],[data-plan-del],[data-plan-add],[data-plan-toggle],[data-idea],[data-overlay],[data-close],[data-tone],[data-copy],[data-native-share],[data-billed],[data-toggle-plan],[data-read-go]');
@@ -89,6 +90,8 @@ app.addEventListener('click', (e) => {
   if (el.dataset.go) {
     const [r, arg] = el.dataset.go.split(':');
     if (arg === 'read') return go(r, true);                 // back to the numbers, with them in the link
+    if (r === 'qstart') { UI.flow = 'quarter'; return go('area'); }   // plan a quarter: the same questions, then the quarter page
+    if (r === 'area' && !arg && !el.closest('.nav')) UI.flow = '';
     if (r === 'area' && arg) { S.area = arg; if (!decideOptions(S.area).includes(S.decide)) S.decide = decideOptions(S.area)[0]; save(); return go('traffic'); }
     if (document.querySelector('.modal')) return closeThen(() => go(r));   // the share modal leaves before the page underneath updates
     return go(r);
@@ -158,6 +161,7 @@ app.addEventListener('input', (e) => {
   UI.instant = true; setTimeout(() => { UI.instant = false; });
   if (t.dataset.type === 'target') UI.targetFrom = '';
   if (t.dataset.type) { const k = t.dataset.type, v = num(t.value); if (v != null && (v > 0 || SL[k].linear)) { S[k] = SL[k].linear ? Math.min(100, v) : Math.min(SL[k].hi * 10, v); save(); syncTrack(k, t); refreshMain(); } }
+  if ('qby' in t.dataset) { if (/^\d{4}-\d{2}-\d{2}$/.test(t.value)) set('qby', t.value); return; }
   if ('date' in t.dataset) { if (/^\d{4}-\d{2}-\d{2}$/.test(t.value)) { S.start = t.value; save(); history.replaceState(null, '', '#/' + route().r + '?' + toQuery(route().r === 'verdict')); render(); } }
   if ('what' in t.dataset) { S.what = t.value.slice(0, 120); save(); const { r } = route(); if (r === 'test') history.replaceState(null, '', '#/test?' + toQuery()); return; }
   if ('target' in t.dataset) { UI.targetFrom = ''; const v = num(t.value); if (v != null && v > 0 && v <= 500) { S.target = v; save(); refreshMain(); } }
@@ -173,7 +177,7 @@ app.addEventListener('change', (e) => {
   }
   const pt = e.target.dataset.planType; if (pt !== undefined) { if (e.target.value === '-') { S.plans.splice(+pt, 1); setShare(0, S.plans.length === 1 ? 100 : S.sh0); return planChanged(); } const x = S.plans[+pt]; x.t = e.target.value; if (x.t === 'once') x.tr = 0; sortPlans(); return planChanged(); }
   const ptr = e.target.dataset.planTrial; if (ptr !== undefined) { S.plans[+ptr].tr = Number(e.target.value); return planChanged(); }
-  const psh = e.target.dataset.planShare; if (psh !== undefined) { const v = num(e.target.value); if (v != null) { setShare(+psh, v); return planChanged(); } } if (e.target.dataset.type) { syncTrack(e.target.dataset.type); if (route().r !== 'test') render(); } });
+  const psh = e.target.dataset.planShare; if (psh !== undefined) { const v = num(e.target.value); if (v != null) { setShare(+psh, v); return planChanged(); } } if (e.target.dataset.type) { syncTrack(e.target.dataset.type); if (!['test', 'quarter'].includes(route().r)) render(); } });
 export const numField = (t) => t && t.tagName === 'INPUT' && ('type' in t.dataset || 'target' in t.dataset || 'planPrice' in t.dataset || 'planShare' in t.dataset || 'read' in t.dataset);
 // tapping a number selects it whole, so typing replaces it instead of landing in the middle (2.75 → 32.75)
 app.addEventListener('mousedown', (e) => { const t = e.target; if (!numField(t) || document.activeElement === t) return; e.preventDefault(); t.focus(); t.select(); });
@@ -202,10 +206,10 @@ export function syncTrack(k, except) {
   });
 }
 export function refreshMain() {           // update the answer without touching the control being used
-  if (route().r !== 'test') return;
-  const tmp = swapMain(testScreen()); if (!tmp) return;
+  const { r } = route(); if (r !== 'test' && r !== 'quarter') return;
+  const tmp = swapMain(r === 'quarter' ? quarterScreen() : testScreen()); if (!tmp) return;
   const em = tmp.querySelector('.sumrow em'); document.querySelectorAll('.sumrow em').forEach((x) => { if (em) x.textContent = em.textContent; });
-  history.replaceState(null, '', '#/test?' + toQuery());
+  history.replaceState(null, '', `#/${r}?` + toQuery());
 }
 // dragging a track
 export let drag = null;
@@ -239,7 +243,7 @@ app.addEventListener('pointerdown', (e) => {
   drag = { tr, k: tr.dataset.slide }; if (tr.dataset.n) haptic(); tr.classList.add('dragging'); UI.instant = true; tr.setPointerCapture(e.pointerId); move(e); e.preventDefault();
 });
 app.addEventListener('pointermove', (e) => { if (mixDrag) { const b = mixDrag.bar.getBoundingClientRect(); mixSet(mixDrag.i, (e.clientX - b.left) / b.width * 100); return; } if (drag) move(e); });
-app.addEventListener('pointerup', () => { if (mixDrag) { mixDrag = null; UI.instant = false; planChanged(); return; } if (drag) { drag.tr.classList.remove('dragging'); drag = null; UI.instant = false; save(); if (route().r !== 'test') render(); } });
+app.addEventListener('pointerup', () => { if (mixDrag) { mixDrag = null; UI.instant = false; planChanged(); return; } if (drag) { drag.tr.classList.remove('dragging'); drag = null; UI.instant = false; save(); if (!['test', 'quarter'].includes(route().r)) render(); } });
 export function move(e) {
   const b = drag.tr.getBoundingClientRect();
   const p = Math.max(0, Math.min(100, (e.clientX - b.left) / b.width * 100));

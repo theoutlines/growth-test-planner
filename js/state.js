@@ -9,10 +9,10 @@ export const S = fresh();
 export const READ = { A: {}, B: {}, C: {}, billed: true };
 export const LETTERS = () => (S.versions === 3 ? ['A', 'B', 'C'] : ['A', 'B']);
 export let UI = { overlay: null, idea: -1, tone: 'Friendly', readPlan: false, readError: '' };
-export const ROUTES = ['', 'area', 'traffic', 'starts', 'conv', 'trial', 'test', 'share', 'results', 'verdict', 'share-result'];
+export const ROUTES = ['', 'area', 'traffic', 'starts', 'conv', 'trial', 'test', 'share', 'results', 'verdict', 'share-result', 'quarter'];
 export const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
-export const KEYS = { hi: 'whatId', h: 'what', a: 'area', v: 'views', c: 'conv', u: 'users', r: 'trialRate', pr: 'paidRate', tv: 'trialView', t: 'trial', s: 'traffic', sp: 'split', k: 'versions', d: 'decide', g: 'goal', w: 'weeks', st: 'start', tg: 'target' };
+export const KEYS = { hi: 'whatId', h: 'what', a: 'area', v: 'views', c: 'conv', u: 'users', r: 'trialRate', pr: 'paidRate', tv: 'trialView', t: 'trial', s: 'traffic', sp: 'split', k: 'versions', d: 'decide', g: 'goal', w: 'weeks', st: 'start', tg: 'target', qg: 'qgoal', qb: 'qby' };
 // plans in a link: w6.99-50-3_y39.99-50-3 (type letter, price, share, trial days)
 export const TL = { week: 'w', month: 'm', year: 'y', once: 'o' }, LT = { w: 'week', m: 'month', y: 'year', o: 'once' };
 export const plansOut = (pl) => pl.map((x) => `${TL[x.t]}${x.p}-${Math.round(x.s)}-${x.tr}`).join('_');
@@ -42,6 +42,7 @@ export function fromQuery(qs) {
   if (!['win', 'notworse'].includes(S.goal)) S.goal = 'win';
   if (![2, 3].includes(S.versions)) S.versions = 2;
   if (![50, 70, 80, 90].includes(S.split)) S.split = 50;
+  if (!(S.qgoal > 0 && S.qgoal <= 100)) S.qgoal = 20;
   S.traffic = Math.max(1, Math.min(100, Math.round(S.traffic) || 100));
   if (!decideOptions(S.area).includes(S.decide)) S.decide = decideOptions(S.area)[0];   // a link with only a=onboarding still has a choice picked
   if (q.has('pl')) S.plans = plansIn(q.get('pl')) || fresh().plans;
@@ -59,6 +60,6 @@ export function fromQuery(qs) {
   if (pick) S.what = pick.t; else if (S.whatId !== 'other') S.whatId = S.what ? 'other' : '';   // old links carry only the words
 }
 export function route() { const h = location.hash.replace(/^#\/?/, ''); const [r, qs] = h.split('?'); return { r: ROUTES.includes(r) ? r : '', qs: qs || '' }; }
-export function go(r, withRead) { UI.overlay = null; location.hash = '#/' + r + (['test', 'share', 'results', 'verdict', 'share-result'].includes(r) ? '?' + toQuery(withRead || r === 'verdict' || r === 'share-result') : ''); }
+export function go(r, withRead) { UI.overlay = null; location.hash = '#/' + r + (['test', 'share', 'results', 'verdict', 'share-result', 'quarter'].includes(r) ? '?' + toQuery(withRead || r === 'verdict' || r === 'share-result') : ''); }
 export function save() { store.set('gtp:last', S); }
 export const wide = () => window.innerWidth >= 1200;
