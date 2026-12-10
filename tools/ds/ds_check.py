@@ -179,6 +179,11 @@ def check_decls(where, sel, body, colors, shadows, shadow_colors=frozenset()):
                 continue   # full round
             if k.startswith('margin') and float(n) in (-1, -0.5):
                 continue   # centring a 1px or 2px line on its position, as the planner does
+            # centring a mark on a point: minus half its size, the size on the grid (a 4px handle −2, a 12px ring −6, a 16px dot −8)
+            if (2 * x) % 4 == 0 and (k in ('margin-left', 'margin-top') and float(n) < 0
+                                     or k == 'margin' and re.fullmatch(r'0\s+-[\d.]+px', v)
+                                     or k in ('left', 'top', 'right', 'bottom') and re.search(r'-\s*' + re.escape(n) + r'px', v)):
+                continue
             bad.append(f'{where} {sel} {{{k}: {v}}}: {n}px is off the 4px grid')
     return bad
 

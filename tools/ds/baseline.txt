@@ -1,24 +1,9 @@
 # Findings from before the design-system check came in (2026-12-10). Each waits for the owner: fix it, or move the case into the system.
 # Remove lines as they are fixed; never add new ones.
-index.html [style] {color}: colour #eee is not a design-system token
-styles.css .track .handle {margin-left: -2px}: -2px is off the 4px grid
-styles.css .rs .valbox {padding: 2px 8px}: 2px is off the 4px grid
-styles.css .info > span:last-child {padding-top: 1px}: 1px is off the 4px grid
-styles.css .plan .startbtn {margin: -2px -8px}: -2px is off the 4px grid
-styles.css .plan .startbtn {padding: 2px 8px}: 2px is off the 4px grid
-styles.css .ideas .kick {padding-bottom: 2px}: 2px is off the 4px grid
-styles.css .tests .tn {padding-bottom: 2px}: 2px is off the 4px grid
-styles.css .pi-head {padding: 0 2px}: 2px is off the 4px grid
-styles.css .pi-f input {padding: 0 12px 0 2px}: 2px is off the 4px grid
-styles.css .pi-sh input {padding: 0 1px 0 8px}: 1px is off the 4px grid
-styles.css .pi-body {padding: 2px 8px 12px}: 2px is off the 4px grid
-styles.css .mh {margin: 0 -2px}: -2px is off the 4px grid
-styles.css .mixnames {margin-bottom: -2px}: -2px is off the 4px grid
 styles.css b.vl.vl {min-width: 1.4em}: em/rem lengths are not in the system; use px on the 4px grid
 styles.css b.vl.vl {padding: .15em .3em}: em/rem lengths are not in the system; use px on the 4px grid
 styles.css b.vl.vl {border-radius: .35em}: em/rem lengths are not in the system; use px on the 4px grid
 styles.css b.vl.vl {font-size: .8em}: em/rem lengths are not in the system; use px on the 4px grid
 styles.css b.vl.vl {vertical-align: .1em}: em/rem lengths are not in the system; use px on the 4px grid
-js/screens.js [style] {left: calc(DYN% - 6px)}: 6px is off the 4px grid
 styles.css .reach: not in the design system (tools/ds/map.json); draft it, get the owner’s check, add it to the design system, then map it
 styles.css .ri: not in the design system (tools/ds/map.json); draft it, get the owner’s check, add it to the design system, then map it
