@@ -13,3 +13,5 @@ jobs:
       - run: python3 tools/public_guard.py
       - name: Code stays small and clean (tools/structure/check.py)
         run: python3 tools/structure/check.py --strict
+      - name: The Outlines design system (tools/ds/ds_check.py)
+        run: python3 tools/ds/ds_check.py

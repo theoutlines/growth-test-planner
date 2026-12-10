@@ -1,0 +1,23 @@
+{
+ "about": "Design-system check config for the planner.",
+ "css": [
+  "styles.css",
+  "page.css"
+ ],
+ "html": [
+  "**/*.html"
+ ],
+ "js": [
+  "js/*.js",
+  "page.js"
+ ],
+ "exempt": {
+  "@font-face": "font declaration, not a style"
+ },
+ "capture": [],
+ "pending": {},
+ "skip_vars": [
+  "--sans",
+  "--mono"
+ ]
+}

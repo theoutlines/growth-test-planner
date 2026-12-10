@@ -11,3 +11,6 @@ names of people asked for quotes, reports, prompts. CI (`tools/public_guard.py`)
 CLAUDE.md longer than 3 KB.
 
 Public design rules for new pages: `DESIGN_RULES.md`.
+
+Design system: `python3 tools/ds/ds_check.py` (CI) checks every colour, size, line, shadow and class against
+The Outlines design system; `tools/ds/baseline.txt` lists old findings to fix, never add to it.
