@@ -35,6 +35,7 @@ a { color: inherit; text-decoration: none; }
 .icon-btn { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--s08); color: var(--w); }
 .page { max-width: 440px; margin: 0 auto; padding: 12px 16px 32px; display: flex; flex-direction: column; gap: 16px; }
 #app { min-height: var(--vh, 100vh); display: flex; flex-direction: column; }   /* the page fills the window, so the footer always sits the same distance from the bottom */
+#app[hidden] { display: none; }
 #app > main.page { flex: 1 0 auto; width: 100%; }
 main.page > .foot { margin-top: auto; }
 .page.q { gap: 24px; }
@@ -60,13 +61,6 @@ h1 { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -.03em; line-
 .tiles + .tilehint { margin-top: -8px; }   /* on a step a hint sits 16 px under its control (the “No numbers yet?” gap) */
 .fine { font-size: 12px; line-height: 16px; color: var(--t50); }
 .card { background: var(--card); border-radius: 20px; }
-
-/* ---------- hero */
-.hero { position: relative; height: 300px; border-radius: 24px; overflow: hidden; background: var(--orange); }
-.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }   /* mosaic from the owner's SVG (canvas K1Hero5), pinned to the bottom-right at any card width; the grain is an SVG noise filter, no image */
-.hero div { position: absolute; left: 20px; top: 24px; right: 20px; display: flex; flex-direction: column; gap: 12px; }
-.hero small { font-size: 12px; font-weight: 500; color: var(--t85); line-height: 16px; }
-.hero strong { font-size: 32px; font-weight: 500; letter-spacing: -.035em; line-height: 36px; max-width: 260px; }
 
 /* ---------- row cards with a mini picture (start, area) */
 .pick { display: flex; align-items: center; gap: 16px; padding: 20px 16px; background: var(--card); border-radius: 20px; text-align: left; width: 100%; }

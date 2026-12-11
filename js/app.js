@@ -2,11 +2,12 @@ import { DEFAULTS, planOf, decideOptions, fresh, shares } from './math.js';
 import { IDEAS } from './data.js';
 import { READ, S, UI, fromQuery, go, legacyPlans, route, save, store, toQuery, wide } from './state.js';
 import { PEOPLE, SL, STEPS, pctOf, rangeText, setShare, valOf } from './ui.js';
-import { PLAN_DEF, areaScreen, convScreen, count, countOnce, ideasFor, sortPlans, startScreen, startsScreen, testScreen, trafficScreen, trialScreen } from './screens.js';
+import { PLAN_DEF, areaScreen, convScreen, count, countOnce, ideasFor, sortPlans, startsScreen, testScreen, trafficScreen, trialScreen } from './screens.js';
 import { shareScreen } from './share.js';
 import { buildScreen, quarterScreen, runningScreen, triedScreen } from './quarter.js';
 import { compareScreen, peerScreen } from './compare.js';
 import { addFooter, num, readInputs, resultsScreen, swapMain, verdictScreen } from './verdict.js';
+import { showSpace } from './space.js';
 import { PAGE, accToggle, afterPaint, closeThen, cssMs, layoutMix, morphNode, placePills, reduced } from './motion.js';
 
 // ------------------------------------------------------------------ render + events
@@ -33,8 +34,9 @@ export function markVersions(root) {
 let lastPage = null;
 export function render() {
   const { r } = route();
+  if (!r) return;                                               // the start page is the space of blocks (space.js)
   const sheet = document.getElementById('sheet'), st = sheet ? sheet.scrollTop : 0;
-  const html = { '': startScreen, area: areaScreen, traffic: trafficScreen, starts: startsScreen, conv: convScreen, trial: trialScreen, test: testScreen, quarter: quarterScreen, tried: triedScreen, running: runningScreen, build: buildScreen, peer: peerScreen, compare: compareScreen, share: () => shareScreen(false),
+  const html = { area: areaScreen, traffic: trafficScreen, starts: startsScreen, conv: convScreen, trial: trialScreen, test: testScreen, quarter: quarterScreen, tried: triedScreen, running: runningScreen, build: buildScreen, peer: peerScreen, compare: compareScreen, share: () => shareScreen(false),
     results: resultsScreen, verdict: verdictScreen, 'share-result': () => shareScreen(true) }[r]();
   const page = PAGE(r);
   const tmp = document.createElement('div'); tmp.innerHTML = html;
@@ -68,7 +70,12 @@ export function render() {
   document.title = 'Growth Test Planner';
   requestAnimationFrame(afterPaint);
 }
-export function onRoute() { const { r, qs } = route(); if (qs) fromQuery(qs); UI.overlay = null; const turn = PAGE(r) !== lastPage; render(); if (turn) window.scrollTo(0, 0); }
+export function onRoute() {
+  const { r, qs } = route(); if (qs) fromQuery(qs); UI.overlay = null;
+  app.hidden = !r; showSpace(!r);
+  if (!r) { if (lastPage !== '') { countOnce('page', 'start'); window.scrollTo(0, 0); } lastPage = ''; document.title = 'Growth Test Planner'; return; }
+  const turn = PAGE(r) !== lastPage; render(); if (turn) window.scrollTo(0, 0);
+}
 
 export function set(key, raw) {
   const v = typeof DEFAULTS[key] === 'number' ? Number(raw) : raw;
@@ -284,7 +291,6 @@ if (saved) {
   const { pw, pa, mixA, ...rest } = saved; Object.assign(S, rest);
   if (!Array.isArray(S.plans) || !S.plans.length) S.plans = pw != null ? legacyPlans(pw, pa, mixA, S.trial) : fresh().plans;
 }
-if (!location.hash && saved) history.replaceState(null, '', '#/test?' + toQuery());
 scale();
 onRoute();
 // the fade under the mobile top bar appears only once the page is scrolled
