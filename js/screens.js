@@ -10,6 +10,7 @@ export function startScreen() {
   <section class="hero"><svg class="hero-art" viewBox="0 0 358 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><defs><filter id="heroNoise" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feColorMatrix in="n" type="saturate" values="0" result="m"/><feComponentTransfer in="m" result="a"><feFuncA type="linear" slope="0.4" intercept="0"/></feComponentTransfer><feComposite in="a" in2="SourceGraphic" operator="in" result="g"/><feBlend in="SourceGraphic" in2="g" mode="overlay"/></filter><linearGradient id="heroBlk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0466BB"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="heroMix" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0466BB"/><stop offset="1" stop-color="#FF4710"/></linearGradient></defs><rect x="196" y="132" width="162" height="168" fill="#0466BB"/><rect x="196" y="144" width="112" height="20" fill="#EA6905"/><rect x="196" y="184" width="112" height="20" fill="#EA6905"/><rect x="196" y="224" width="112" height="20" fill="#EA6905"/><rect x="196" y="264" width="112" height="20" fill="#EA6905"/><rect x="308" y="132" width="50" height="168" fill="url(#heroBlk)" filter="url(#heroNoise)"/><rect x="132" y="216" width="64" height="84" fill="url(#heroMix)" filter="url(#heroNoise)"/></svg><div><small>For designers who ship onboarding and paywalls</small><strong>Will your test see your change?</strong></div></section>
   <div class="stack">${pick(G.plan, 'Plan a test', 'How bold your change must be to show up, how long the test runs, the day you decide. A few questions.', 'area')}
   ${pick(G.quarter, 'Plan a quarter', 'A goal and a date. Which tests fit before it, back to back, with your numbers.', 'qstart')}
+  ${pick(G.compare, 'Compare with apps like yours', 'Your paywall next to apps of your kind and region, step by step, from a public report.', 'cstart')}
   ${pick(G.read, 'Read a finished test', 'Win, loss or too early to tell, with the likely range. Same terms as the plan.', 'results')}</div>
   <p class="fine" style="text-align:center;margin:0">Free. What you type stays on this page.</p></main>`;
 }
@@ -21,7 +22,7 @@ export function areaScreen() {
 export function trafficScreen() {
   const onb = S.area === 'onboarding', t = hasTrial();
   return top() + `<main class="page q">${onb ? heading('How many new users started onboarding in the last 30 days?', 'Count people, not screens.') : heading('How many people saw this paywall in the last 30 days?', 'Count people, not views: the test splits people.')}
-  ${bigValue(onb ? 'users30' : 'views30')}<div class="grow"></div>${nav(onb ? 'Next: free trial' : 'Next: what it sells', 2, 'trial', 'area')}</main>`;
+  ${bigValue(onb ? 'users30' : 'views30')}<div class="grow"></div>${nav(onb ? 'Next: free trial' : 'Next: what it sells', 2, 'trial', UI.flow === 'compare' ? 'peer' : 'area')}</main>`;
 }
 export function startsScreen() {
   const onb = S.area === 'onboarding';
@@ -33,7 +34,7 @@ export function convScreen() {
   const onb = S.area === 'onboarding', t = hasTrial();
   return top() + `<main class="page q">${heading('How many of them paid?', t ? 'The same 30 days, payments after the free trial included.' : 'The same 30 days.')}
   ${bigValue(onb ? 'opaid30' : 'paid30')}
-  <div class="grow"></div>${UI.flow === 'quarter' ? nav('Next: what you tried', STEPS().indexOf('conv') + 1, 'tried', t ? 'starts' : 'trial') : nav('Show my test', STEPS().length, 'test', t ? 'starts' : 'trial')}</main>`;
+  <div class="grow"></div>${UI.flow === 'compare' ? nav('Show how you compare', STEPS().length, 'compare', t ? 'starts' : 'trial') : UI.flow === 'quarter' ? nav('Next: what you tried', STEPS().indexOf('conv') + 1, 'tried', t ? 'starts' : 'trial') : nav('Show my test', STEPS().length, 'test', t ? 'starts' : 'trial')}</main>`;
 }
 export function trialScreen() {
   const onb = S.area === 'onboarding';

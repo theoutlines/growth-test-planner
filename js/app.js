@@ -5,6 +5,7 @@ import { PEOPLE, SL, STEPS, pctOf, rangeText, setShare, valOf } from './ui.js';
 import { PLAN_DEF, areaScreen, convScreen, count, countOnce, ideasFor, sortPlans, startScreen, startsScreen, testScreen, trafficScreen, trialScreen } from './screens.js';
 import { shareScreen } from './share.js';
 import { buildScreen, quarterScreen, runningScreen, triedScreen } from './quarter.js';
+import { compareScreen, peerScreen } from './compare.js';
 import { addFooter, num, readInputs, resultsScreen, swapMain, verdictScreen } from './verdict.js';
 import { PAGE, accToggle, afterPaint, closeThen, cssMs, layoutMix, morphNode, placePills, reduced } from './motion.js';
 
@@ -33,7 +34,7 @@ let lastPage = null;
 export function render() {
   const { r } = route();
   const sheet = document.getElementById('sheet'), st = sheet ? sheet.scrollTop : 0;
-  const html = { '': startScreen, area: areaScreen, traffic: trafficScreen, starts: startsScreen, conv: convScreen, trial: trialScreen, test: testScreen, quarter: quarterScreen, tried: triedScreen, running: runningScreen, build: buildScreen, share: () => shareScreen(false),
+  const html = { '': startScreen, area: areaScreen, traffic: trafficScreen, starts: startsScreen, conv: convScreen, trial: trialScreen, test: testScreen, quarter: quarterScreen, tried: triedScreen, running: runningScreen, build: buildScreen, peer: peerScreen, compare: compareScreen, share: () => shareScreen(false),
     results: resultsScreen, verdict: verdictScreen, 'share-result': () => shareScreen(true) }[r]();
   const page = PAGE(r);
   const tmp = document.createElement('div'); tmp.innerHTML = html;
@@ -61,7 +62,7 @@ export function render() {
     if (page === 'test') { countOnce('decide', S.decide); countOnce('goal', S.goal); }
   }
   lastPage = page; UI.areaSwap = false;
-  if (/^(area|traffic|starts|conv|trial|tried|running|build)$/.test(r)) UI.lastStep = STEPS().indexOf(r) + 1;
+  if (/^(area|peer|traffic|starts|conv|trial|tried|running|build)$/.test(r)) UI.lastStep = STEPS().indexOf(r) + 1;
   const s2 = document.getElementById('sheet'); if (s2) s2.scrollTop = st;
   document.documentElement.style.overflow = document.querySelector('.scrim') ? 'hidden' : '';   // a modal or sheet holds the page still
   document.title = 'Growth Test Planner';
@@ -78,20 +79,23 @@ export function set(key, raw) {
   if (key === 'area' && !decideOptions(S.area).includes(S.decide)) S.decide = decideOptions(S.area)[0];
   save();
   const { r } = route();
-  if (['test', 'quarter', 'results', 'verdict'].includes(r)) history.replaceState(null, '', '#/' + r + '?' + toQuery(r === 'verdict'));
+  if (['test', 'quarter', 'compare', 'results', 'verdict'].includes(r)) history.replaceState(null, '', '#/' + r + '?' + toQuery(r === 'verdict'));
   render();
 }
 
-export function planChanged() { save(); const { r } = route(); if (['test', 'quarter', 'results', 'verdict'].includes(r)) history.replaceState(null, '', '#/' + r + '?' + toQuery(r === 'verdict')); render(); }
+export function planChanged() { save(); const { r } = route(); if (['test', 'quarter', 'compare', 'results', 'verdict'].includes(r)) history.replaceState(null, '', '#/' + r + '?' + toQuery(r === 'verdict')); render(); }
 app.addEventListener('click', (e) => { const pr = e.target.closest('[data-promo]'); if (pr) count('promo', pr.dataset.promo); });
 app.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-bd-toggle],[data-plan-idea],[data-next-from],[data-plans-toggle],[data-facts-toggle],[data-plans-go],[data-bydate],[data-more-ideas],[data-go],[data-set],[data-plan],[data-plan-del],[data-plan-add],[data-plan-toggle],[data-idea],[data-overlay],[data-close],[data-tone],[data-copy],[data-native-share],[data-billed],[data-toggle-plan],[data-read-go],[data-qtried],[data-qrun],[data-qnone]');
+  const el = e.target.closest('[data-bd-toggle],[data-plan-idea],[data-next-from],[data-plans-toggle],[data-facts-toggle],[data-plans-go],[data-bydate],[data-more-ideas],[data-go],[data-set],[data-plan],[data-plan-del],[data-plan-add],[data-plan-toggle],[data-idea],[data-overlay],[data-close],[data-tone],[data-copy],[data-native-share],[data-billed],[data-toggle-plan],[data-read-go],[data-qtried],[data-qrun],[data-qnone],[data-lvup]');
   if (!el) return;
   if (el.dataset.go) {
     const [r, arg] = el.dataset.go.split(':');
     if (arg === 'read') return go(r, true);                 // back to the numbers, with them in the link
     if (r === 'qstart') { UI.flow = 'quarter'; return go('area'); }   // plan a quarter: the same questions, then the quarter page
     if (r === 'qedit') { UI.flow = 'quarter'; return go('tried'); }   // change your answers: back to what the team tried
+    if (r === 'cstart' || r === 'cedit') { UI.flow = 'compare'; UI.cfrom = ''; S.area = 'paywall'; save(); return go('peer'); }   // compare: which apps, then the counts
+    if (r === 'cplan') { UI.flow = 'quarter'; UI.cfrom = 'quarter'; return go('peer'); }   // from the plan page the counts are in already
+    if (r === 'cquarter') { S.decide = 'paid'; if (arg) S.qgoal = +arg; save(); const back = UI.cfrom === 'quarter'; UI.flow = 'quarter'; UI.cfrom = ''; return go(back ? 'quarter' : 'tried'); }   // the goal: the next level
     if (r === 'area' && !arg && !el.closest('.nav')) UI.flow = '';
     if (r === 'area' && arg) { S.area = arg; if (!decideOptions(S.area).includes(S.decide)) S.decide = decideOptions(S.area)[0]; save(); return go('traffic'); }
     if (document.querySelector('.modal')) return closeThen(() => go(r));   // the share modal leaves before the page underneath updates
@@ -101,6 +105,7 @@ app.addEventListener('click', (e) => {
     if (i < 0) ids.push(id); else ids.splice(i, 1);
     S.qtried = ids.join(','); if (!ids.includes(S.qrun)) S.qrun = ''; save(); return render(); }
   if ('qrun' in el.dataset) { S.qrun = el.dataset.qrun; save(); return render(); }
+  if (el.dataset.lvup) { S.decide = 'paid'; S.qgoal = +el.dataset.lvup; return planChanged(); }   // the goal: the next level, on paid conversion
   if ('qnone' in el.dataset) { S.qtried = ''; S.qrun = ''; save(); return go('build'); }
   if ('bdToggle' in el.dataset) { if (!UI.bdOpen) count('bydate', 'open'); return accToggle(el, '.bdbody', () => { UI.bdOpen = !UI.bdOpen; }); }
   if (el.dataset.planIdea) {

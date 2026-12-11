@@ -6,6 +6,7 @@ import { addDays, nextMonday, planOf } from './math.js';
 import { S, UI, wide } from './state.js';
 import { I, STEPS, day, heading, nav, sec, summary, top } from './ui.js';
 import { controls, ideaCard, ideasFor, iso } from './screens.js';
+import { LEVELS, benchOf, levelCard } from './bench.js';
 
 const MAX_WEEKS = 8;
 export const QGOALS = [10, 20, 30];
@@ -85,17 +86,21 @@ function headBlock(q) {
   const n = q.rows.length, by = md(q.by), m = q.p0.metricName, tn = plural(n, 'test');
   const ran = q.run ? ' The first is already running.' : '';
   let h, sub;
-  if (n && q.reach) { h = `${tn} fit before ${by}. <span>${q.wins === 1 ? 'One win' : `${q.wins} wins`}</span> can make +${q.goal}%`; sub = `${q.wins === 1 ? 'If the first wins' : `If the first ${q.wins} win`} at the lowest result other apps published.${ran} Many tests lose, so the ${n > q.wins ? 'others are more shots at it' : 'plan has no spare shot'}.`; }
+  const b = benchOf(), toLv = b && b.next && S.decide === 'paid' && q.goal === b.up, nl = b && `level ${b.lv + 2}`;
+  if (toLv && n && q.reach) { h = `${q.wins === 1 ? 'One win' : `${q.wins} wins`} to <span>${nl}</span> by ${by}`; sub = `${LEVELS[b.lv + 1]} among apps like yours is +${q.goal}% paid conversion from yours. ${q.wins === 1 ? 'If the first test wins' : `If the first ${q.wins} tests win`} at the lowest result other apps published. ${n > q.wins ? 'The others are spare shots, since many tests lose.' : 'The plan has no spare shot.'}`; }
+  else if (toLv && n) { h = `${tn} fit before ${by}, <span>short of ${nl}</span>`; sub = `${nl[0].toUpperCase() + nl.slice(1)} is +${q.goal}% paid conversion from yours. Even if all win at their lowest published results, they add up to +${Math.round(q.all)}%. A later date closes the gap.`; }
+  else if (n && q.reach) { h = `${tn} fit before ${by}. <span>${q.wins === 1 ? 'One win' : `${q.wins} wins`}</span> can make +${q.goal}%`; sub = `${q.wins === 1 ? 'If the first wins' : `If the first ${q.wins} win`} at the lowest result other apps published.${ran} Many tests lose, so the ${n > q.wins ? 'others are more shots at it' : 'plan has no spare shot'}.`; }
   else if (n) { h = `${tn} fit before ${by}, <span>short of +${q.goal}%</span>`; sub = `Even if all win at their lowest published results, they add up to +${Math.round(q.all)}%. A later date or a smaller goal closes the gap.`; }
   else if (q.ok.length) { const f = schedule([[...q.ok].sort((a, b) => a.w - b.w)[0]], q.p0, q.from)[0]; h = `No test fits before <span>${by}</span>`; sub = `The quickest, “${f.t}”, decides on ${day(f.end)}. Pick a later date.`; }
   else { h = 'Your traffic can’t show these changes <span>in 8 weeks</span>'; sub = 'Test where more people pass, or plan one bolder change instead of several.'; }
-  const chips = QGOALS.map((g) => { const x = g === q.goal ? q : quarterOf(g);
-    return `<button role="radio" aria-checked="${g === q.goal}" data-set="qgoal" data-val="${g}"><b>+${g}%</b><span data-swap="center">${x.reach ? plural(x.wins, 'win') : 'out of reach'}</span></button>`; }).join('');
+  const lvg = b && b.next && b.up <= 100 ? b.up : 0, goals = [...QGOALS.map((g) => [g, '']), ...(lvg ? [[lvg, 'lv']] : [])];   // the next level is a goal on paid conversion
+  const chips = goals.map(([g, t]) => { const x = g === q.goal ? q : quarterOf(g), on = t ? toLv : g === q.goal && !toLv;
+    return `<button role="radio" aria-checked="${on}" ${t ? `data-lvup="${g}"` : `data-set="qgoal" data-val="${g}"`}><b>${t ? `Level ${b.lv + 2}` : `+${g}%`}</b><span data-swap="center">${t ? `+${g}%` : x.reach ? plural(x.wins, 'win') : 'out of reach'}</span></button>`; }).join('');
   const opts = byOptions(), on = (d) => iso(d) === iso(q.by);
   const dates = opts.map((d) => `<button role="radio" aria-checked="${on(d)}" data-set="qby" data-val="${iso(d)}"><b>${md(d)}</b><span>end of Q${Math.floor(d.getMonth() / 3) + 1}</span></button>`).join('')
     + `<label class="qpick${opts.some(on) ? '' : ' on'}"><b>${opts.some(on) ? 'Other' : md(q.by)}</b><span>pick a date${I.chevDS}</span><input type="date" data-qby value="${iso(q.by)}" min="${iso(addDays(q.from, 14))}" aria-label="Goal date"></label>`;
   return `<section class="thr"><span class="qk">Your quarter</span><h1>${h}</h1><p class="sub">${sub}</p>
-  <span class="qlab">Goal, ${m}</span><div class="weeks q3" role="radiogroup" aria-label="Goal">${chips}</div>
+  <span class="qlab">Goal, ${m}</span><div class="weeks${goals.length === 3 ? ' q3' : ''}" role="radiogroup" aria-label="Goal">${chips}</div>
   <span class="qlab">By</span><div class="weeks q3" role="radiogroup" aria-label="By">${dates}</div></section>`;
 }
 
@@ -105,12 +110,14 @@ function chainBlock(q) {
   const t0 = +q.from, t1 = Math.max(+q.by, +q.rows[q.rows.length - 1].end) + 7 * 864e5, x = (d) => (+d - t0) / (t1 - t0) * 100;
   const months = []; for (let d = new Date(q.from.getFullYear(), q.from.getMonth() + 1, 1); +d < t1; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(d);
   const last = q.rows[q.rows.length - 1], room = Math.floor((+q.by - +last.end) / (7 * 864e5));
-  const built = q.rows.some((r) => r.b0 && +r.start > +r.b0);
+  const built = q.rows.some((r) => r.b0 && +r.start > +r.b0), lv = benchOf(), cum = [1];
+  q.rows.forEach((r) => cum.push(cum[cum.length - 1] * (1 + r.lo / 100)));   // paid conversion after each win at its low end, to mark the test that levels you up
   const rows = q.rows.map((r, i) => {
     const run = addDays(r.start, r.w * 7);
+    const lvUp = lv && S.decide === 'paid' && lv.levelAt(lv.you * cum[i + 1]) > lv.levelAt(lv.you * cum[i]) ? `<span class="qtag lvu">Level ${lv.levelAt(lv.you * cum[i + 1]) + 1}</span>` : '';
     const line = r.running ? `Running now · decide about ${md(r.end)}` : `${plural(S.qbuild, 'week')} to build, ${r.w} to run · decide ${md(r.end)}`;
     const b = r.b0 && +r.start > +r.b0 ? `<i class="b" style="left:${x(r.b0)}%;width:${x(r.start) - x(r.b0)}%"></i>` : '';
-    return `<button class="qrow" data-idea="${r.id}"><span class="qt"><b>${i + 1}. ${r.t}${r.running ? '<span class="qtag">Running</span>' : ''}</b><span>${line}</span></span><span class="qsum${i < q.wins ? ' on' : ''}">+${r.lo}%</span>
+    return `<button class="qrow" data-idea="${r.id}"><span class="qt"><b>${i + 1}. ${r.t}${r.running ? '<span class="qtag">Running</span>' : ''}${lvUp}</b><span>${line}</span></span><span class="qsum${i < q.wins ? ' on' : ''}">+${r.lo}%</span>
     <span class="qbar">${b}<i style="left:${x(r.start)}%;width:${x(run) - x(r.start)}%"></i>${+r.end > +run ? `<i class="w" style="left:${x(run)}%;width:${x(r.end) - x(run)}%"></i>` : ''}<b class="qd" style="left:${x(q.by)}%"></b></span></button>`;
   }).join('');
   return `<section class="card qtl"><div class="qaxis">${months.map((d) => `<span style="left:${x(d)}%">${d.toLocaleDateString('en-US', { month: 'short' })}</span>`).join('')}<b class="qd" style="left:${x(q.by)}%"></b></div>
@@ -133,7 +140,7 @@ function restBlock(q) {
 export function quarterScreen() {
   const q = quarterOf(), p = q.p0;
   const note = '<p class="fine qnote">Lifts are the lowest results other apps published, not a forecast. Changes to the same screen often don’t add up. One test at a time: each starts the Monday after the last one’s decision day, and the next B is built while the current test runs. The plan covers onboarding and paywall ideas only: not prices, the web funnel or retention after purchase.</p>';
-  const main = `<main class="page" id="main">${headBlock(q)}${q.rows.length ? sec('The plan') : ''}${chainBlock(q)}${answersBlock(q)}${restBlock(q)}${note}<div class="spacer-peek mobile-only"></div></main>`;
+  const main = `<main class="page" id="main">${headBlock(q)}${S.area === 'paywall' ? sec('Your level') + levelCard(q) : ''}${q.rows.length ? sec('The plan') : ''}${chainBlock(q)}${answersBlock(q)}${restBlock(q)}${note}<div class="spacer-peek mobile-only"></div></main>`;
   const pi = { ...p, thr: q.slow.some((r) => r.id === UI.idea) ? Infinity : 0 };   // the idea card: a listed test is sized to see its own low end
   if (wide()) {
     const extra = UI.overlay === 'idea' ? `<section class="float" role="dialog" aria-label="Idea details">${ideaCard(pi)}</section>` : '';
