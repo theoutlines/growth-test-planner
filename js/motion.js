@@ -118,7 +118,7 @@ export function layoutMix() {        // every plan name stays visible: ends pinn
 export function afterPaint() { layoutMix(); placePills(); if (pillRO) document.querySelectorAll('.pill').forEach((p) => { const box = p.parentElement; if (!box._ro) { box._ro = true; pillRO.observe(box); } }); }
 export const PAGE = (r) => (wide() && r === 'share' ? 'test' : wide() && r === 'share-result' ? 'verdict' : r);   // desktop share is a modal over its page
 export function closeThen(after) {                            // overlays leave before the state changes
-  const els = document.querySelectorAll('.sheet, .float, .modal, .scrim, .rail .half.plans');
+  const els = document.querySelectorAll('.sheet:not(.bw-keep), .float, .modal, .scrim:not(.bw-keep), .rail .half.plans');   // an open block under an overlay stays
   if (!els.length || reduced()) return after();
   els.forEach((el) => el.classList.add('is-closing'));
   setTimeout(after, document.querySelector('.sheet, .rail .half.plans') ? cssMs('--duration-medium') : cssMs('--duration-quick'));

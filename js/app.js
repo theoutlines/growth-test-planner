@@ -7,7 +7,7 @@ import { shareScreen } from './share.js';
 import { buildScreen, quarterScreen, runningScreen, triedScreen } from './quarter.js';
 import { compareScreen, peerScreen } from './compare.js';
 import { addFooter, num, readInputs, resultsScreen, swapMain, verdictScreen } from './verdict.js';
-import { showSpace } from './space.js';
+import { boardAfter, boardClick, boardGo, boardResize, boardScreen, boardShow } from './board.js';
 import { PAGE, accToggle, afterPaint, closeThen, cssMs, layoutMix, morphNode, placePills, reduced } from './motion.js';
 
 // ------------------------------------------------------------------ render + events
@@ -34,9 +34,8 @@ export function markVersions(root) {
 let lastPage = null;
 export function render() {
   const { r } = route();
-  if (!r) return;                                               // the start page is the space of blocks (space.js)
   const sheet = document.getElementById('sheet'), st = sheet ? sheet.scrollTop : 0;
-  const html = { area: areaScreen, traffic: trafficScreen, starts: startsScreen, conv: convScreen, trial: trialScreen, test: testScreen, quarter: quarterScreen, tried: triedScreen, running: runningScreen, build: buildScreen, peer: peerScreen, compare: compareScreen, share: () => shareScreen(false),
+  const html = { '': boardScreen, area: areaScreen, traffic: trafficScreen, starts: startsScreen, conv: convScreen, trial: trialScreen, test: testScreen, quarter: quarterScreen, tried: triedScreen, running: runningScreen, build: buildScreen, peer: peerScreen, compare: compareScreen, share: () => shareScreen(false),
     results: resultsScreen, verdict: verdictScreen, 'share-result': () => shareScreen(true) }[r]();
   const page = PAGE(r);
   const tmp = document.createElement('div'); tmp.innerHTML = html;
@@ -68,13 +67,11 @@ export function render() {
   const s2 = document.getElementById('sheet'); if (s2) s2.scrollTop = st;
   document.documentElement.style.overflow = document.querySelector('.scrim') ? 'hidden' : '';   // a modal or sheet holds the page still
   document.title = 'Growth Test Planner';
-  requestAnimationFrame(afterPaint);
+  requestAnimationFrame(() => { afterPaint(); if (!r) boardAfter(); });   // the start page is the board of blocks (board.js)
 }
 export function onRoute() {
   const { r, qs } = route(); if (qs) fromQuery(qs); UI.overlay = null;
-  app.hidden = !r; showSpace(!r);
-  if (!r) { if (lastPage !== '') { countOnce('page', 'start'); window.scrollTo(0, 0); } lastPage = ''; document.title = 'Growth Test Planner'; return; }
-  const turn = PAGE(r) !== lastPage; render(); if (turn) window.scrollTo(0, 0);
+  scale(); const turn = PAGE(r) !== lastPage; render(); if (turn) window.scrollTo(0, 0);
 }
 
 export function set(key, raw) {
@@ -92,11 +89,13 @@ export function set(key, raw) {
 
 export function planChanged() { save(); const { r } = route(); if (['test', 'quarter', 'compare', 'results', 'verdict'].includes(r)) history.replaceState(null, '', '#/' + r + '?' + toQuery(r === 'verdict')); render(); }
 app.addEventListener('click', (e) => { const pr = e.target.closest('[data-promo]'); if (pr) count('promo', pr.dataset.promo); });
+app.addEventListener('click', (e) => { const b = e.target.closest('[data-bnext],[data-btypical],[data-bstep],[data-bopen],[data-bclose],[data-bfit],[data-bzoom]'); if (b) boardClick(b, render); });
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-bd-toggle],[data-plan-idea],[data-next-from],[data-plans-toggle],[data-facts-toggle],[data-plans-go],[data-bydate],[data-more-ideas],[data-go],[data-set],[data-plan],[data-plan-del],[data-plan-add],[data-plan-toggle],[data-idea],[data-overlay],[data-close],[data-tone],[data-copy],[data-native-share],[data-billed],[data-toggle-plan],[data-read-go],[data-qtried],[data-qrun],[data-qnone],[data-lvup]');
   if (!el) return;
   if (el.dataset.go) {
     const [r, arg] = el.dataset.go.split(':');
+    if (!route().r && boardGo(r, arg, render)) return save();   // on the board every link opens or points at a block, never another page
     if (arg === 'read') return go(r, true);                 // back to the numbers, with them in the link
     if (r === 'qstart') { UI.flow = 'quarter'; return go('area'); }   // plan a quarter: the same questions, then the quarter page
     if (r === 'qedit') { UI.flow = 'quarter'; return go('tried'); }   // change your answers: back to what the team tried
@@ -118,8 +117,8 @@ app.addEventListener('click', (e) => {
   if (el.dataset.planIdea) {
     count('ideaplan', el.dataset.planIdea);             // the idea's low end becomes the change to catch; the page shows the traffic it needs
     const it = ideasFor(planOf(S)).find((x) => x.id === el.dataset.planIdea); if (!it) return;
-    S.target = it.lo; UI.targetFrom = it.t; UI.bdOpen = true; save(); history.replaceState(null, '', '#/test?' + toQuery());
-    return closeThen(() => { UI.overlay = null; render(); document.querySelector('.bydate')?.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); });
+    S.target = it.lo; UI.targetFrom = it.t; UI.bdOpen = true; save(); if (route().r) history.replaceState(null, '', '#/test?' + toQuery());
+    return closeThen(() => { UI.overlay = null; render(); const by = document.querySelector('.bydate'); if (!route().r) return boardShow(by); by?.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); });
   }
   if (el.dataset.nextFrom) {              // the next test starts from what this one measured
     const p = planOf(S), inp = readInputs(p), x = inp && inp[el.dataset.nextFrom]; if (!x) return;
@@ -132,7 +131,7 @@ app.addEventListener('click', (e) => {
       if (paid) S.paidRate = r2(paid / x.people * 100);
     }
     Object.assign(READ, { A: {}, B: {}, C: {}, billed: true }); S.what = ''; S.target = 0; S.start = ''; UI.targetFrom = ''; save();
-    return go('test');
+    return route().r ? go('test') : boardGo('test', '', render);
   }
   if ('factsToggle' in el.dataset) return accToggle(el, '.pi-body', () => { UI.factsOpen = !UI.factsOpen; });
   if ('plansToggle' in el.dataset) return accToggle(el, '.pi-body', () => { UI.plansOpen = !UI.plansOpen; });
@@ -167,7 +166,7 @@ app.addEventListener('click', (e) => {
   if ('readGo' in el.dataset) {
     const p = planOf(S);
     if (!readInputs(p)) { UI.readError = p.decide === 'trials' ? 'Fill in people and trial starts for every version.' : 'Fill in people and at least one kind of payment for every version.'; return render(); }
-    UI.readError = ''; return go('verdict', true);
+    UI.readError = ''; return route().r ? go('verdict', true) : boardGo('verdict', '', render);
   }
 });
 app.addEventListener('input', (e) => {
@@ -175,12 +174,13 @@ app.addEventListener('input', (e) => {
   if (t.dataset.read) {
     const [v, f] = t.dataset.read.split('.'); READ[v][f] = t.value.replace(/[^\d]/g, '');
     if (route().r === 'verdict' && readInputs(planOf(S))) { history.replaceState(null, '', '#/verdict?' + toQuery(true)); swapMain(verdictScreen()); }
+    else if (!route().r && UI.readShow) refreshMain();
   }
   UI.instant = true; setTimeout(() => { UI.instant = false; });
   if (t.dataset.type === 'target') UI.targetFrom = '';
   if (t.dataset.type) { const k = t.dataset.type, v = num(t.value); if (v != null && (v > 0 || SL[k].linear)) { S[k] = SL[k].linear ? Math.min(100, v) : Math.min(SL[k].hi * 10, v); save(); syncTrack(k, t); refreshMain(); } }
   if ('qby' in t.dataset) { if (/^\d{4}-\d{2}-\d{2}$/.test(t.value)) set('qby', t.value); return; }
-  if ('date' in t.dataset) { if (/^\d{4}-\d{2}-\d{2}$/.test(t.value)) { S.start = t.value; save(); history.replaceState(null, '', '#/' + route().r + '?' + toQuery(route().r === 'verdict')); render(); } }
+  if ('date' in t.dataset) { if (/^\d{4}-\d{2}-\d{2}$/.test(t.value)) { S.start = t.value; save(); if (route().r) history.replaceState(null, '', '#/' + route().r + '?' + toQuery(route().r === 'verdict')); render(); } }
   if ('what' in t.dataset) { S.what = t.value.slice(0, 120); save(); const { r } = route(); if (r === 'test') history.replaceState(null, '', '#/test?' + toQuery()); return; }
   if ('target' in t.dataset) { UI.targetFrom = ''; const v = num(t.value); if (v != null && v > 0 && v <= 500) { S.target = v; save(); refreshMain(); } }
   if (t.dataset.planPrice) { const v = num(t.value); if (v != null && v > 0) { S.plans[+t.dataset.planPrice].p = v; save(); refreshMain(); } }
@@ -195,7 +195,7 @@ app.addEventListener('change', (e) => {
   }
   const pt = e.target.dataset.planType; if (pt !== undefined) { if (e.target.value === '-') { S.plans.splice(+pt, 1); setShare(0, S.plans.length === 1 ? 100 : S.sh0); return planChanged(); } const x = S.plans[+pt]; x.t = e.target.value; if (x.t === 'once') x.tr = 0; sortPlans(); return planChanged(); }
   const ptr = e.target.dataset.planTrial; if (ptr !== undefined) { S.plans[+ptr].tr = Number(e.target.value); return planChanged(); }
-  const psh = e.target.dataset.planShare; if (psh !== undefined) { const v = num(e.target.value); if (v != null) { setShare(+psh, v); return planChanged(); } } if (e.target.dataset.type) { syncTrack(e.target.dataset.type); if (!['test', 'quarter'].includes(route().r)) render(); } });
+  const psh = e.target.dataset.planShare; if (psh !== undefined) { const v = num(e.target.value); if (v != null) { setShare(+psh, v); return planChanged(); } } if (e.target.dataset.type) { syncTrack(e.target.dataset.type); if (!['test', 'quarter', ''].includes(route().r)) render(); } });
 export const numField = (t) => t && t.tagName === 'INPUT' && ('type' in t.dataset || 'target' in t.dataset || 'planPrice' in t.dataset || 'planShare' in t.dataset || 'read' in t.dataset);
 // tapping a number selects it whole, so typing replaces it instead of landing in the middle (2.75 → 32.75)
 app.addEventListener('mousedown', (e) => { const t = e.target; if (!numField(t) || document.activeElement === t) return; e.preventDefault(); t.focus(); t.select(); });
@@ -224,7 +224,13 @@ export function syncTrack(k, except) {
   });
 }
 export function refreshMain() {           // update the answer without touching the control being used
-  const { r } = route(); if (r !== 'test' && r !== 'quarter') return;
+  const { r } = route();
+  if (!r) {                                // the board: only the parts that show results change, the control in your hand stays
+    const tmp = document.createElement('div'); tmp.innerHTML = boardScreen(); markVersions(tmp);
+    app.querySelectorAll('[data-live]').forEach((el) => { const nw = tmp.querySelector(`[data-live="${el.dataset.live}"]`); if (nw) morphNode(el, nw); });
+    afterPaint(); boardAfter(true); return;
+  }
+  if (r !== 'test' && r !== 'quarter') return;
   const tmp = swapMain(r === 'quarter' ? quarterScreen() : testScreen()); if (!tmp) return;
   const em = tmp.querySelector('.sumrow em'); document.querySelectorAll('.sumrow em').forEach((x) => { if (em) x.textContent = em.textContent; });
   history.replaceState(null, '', `#/${r}?` + toQuery());
@@ -261,7 +267,7 @@ app.addEventListener('pointerdown', (e) => {
   drag = { tr, k: tr.dataset.slide }; if (tr.dataset.n) haptic(); tr.classList.add('dragging'); UI.instant = true; tr.setPointerCapture(e.pointerId); move(e); e.preventDefault();
 });
 app.addEventListener('pointermove', (e) => { if (mixDrag) { const b = mixDrag.bar.getBoundingClientRect(); mixSet(mixDrag.i, (e.clientX - b.left) / b.width * 100); return; } if (drag) move(e); });
-app.addEventListener('pointerup', () => { if (mixDrag) { mixDrag = null; UI.instant = false; planChanged(); return; } if (drag) { drag.tr.classList.remove('dragging'); drag = null; UI.instant = false; save(); if (!['test', 'quarter'].includes(route().r)) render(); } });
+app.addEventListener('pointerup', () => { if (mixDrag) { mixDrag = null; UI.instant = false; planChanged(); return; } if (drag) { drag.tr.classList.remove('dragging'); drag = null; UI.instant = false; save(); if (!['test', 'quarter', ''].includes(route().r)) render(); } });
 export function move(e) {
   const b = drag.tr.getBoundingClientRect();
   const p = Math.max(0, Math.min(100, (e.clientX - b.left) / b.width * 100));
@@ -278,12 +284,12 @@ export function copy(text) {
 
 // ------------------------------------------------------------------ scale: drawn at 1440, bigger screens zoom the whole page
 export function scale() {
-  const z = window.innerWidth > 1440 ? window.innerWidth / 1440 : 1;
+  const z = window.innerWidth > 1440 && route().r ? window.innerWidth / 1440 : 1;   // the board zooms itself
   document.body.style.zoom = z === 1 ? '' : String(z);
   document.documentElement.style.setProperty('--vh', window.innerHeight / z + 'px');   // the rail's height limit in unzoomed pixels
 }
 export let lastWide = wide();
-window.addEventListener('resize', () => { scale(); if (wide() !== lastWide) { lastWide = wide(); lastPage = null; render(); } else document.querySelectorAll('.pill').forEach((p) => p._placed = false), placePills(); });
+window.addEventListener('resize', () => { scale(); if (!route().r) { boardResize(); lastPage = null; return render(); } if (wide() !== lastWide) { lastWide = wide(); lastPage = null; render(); } else document.querySelectorAll('.pill').forEach((p) => p._placed = false), placePills(); });
 window.addEventListener('hashchange', onRoute);
 
 export const saved = store.get('gtp:last');
@@ -323,6 +329,6 @@ document.addEventListener('touchend', () => {
   sheet.style.transition = `transform ${ease}`; if (scrim) scrim.style.transition = `opacity ${ease}`;
   if (dy > Math.min(120, sheet.offsetHeight * 0.25) || (fast && dy > 30)) {
     sheet.style.transform = 'translateY(100%)'; if (scrim) scrim.style.opacity = '0';
-    setTimeout(() => { UI.overlay = null; render(); }, reduced() ? 0 : cssMs('--duration-fast'));
+    setTimeout(() => { if (sheet.id === 'bsheet') UI.bnode = null; else UI.overlay = null; render(); }, reduced() ? 0 : cssMs('--duration-fast'));
   } else { sheet.style.transform = ''; if (scrim) scrim.style.opacity = ''; }
 });

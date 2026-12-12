@@ -4,7 +4,7 @@
 // Lifts are what other apps published, never a forecast: the page adds them up only "if each wins at its low end".
 import { addDays, nextMonday, planOf } from './math.js';
 import { S, UI, wide } from './state.js';
-import { I, STEPS, day, heading, nav, sec, summary, top } from './ui.js';
+import { I, STEPS, day, heading, nav, sec, seg, summary, top } from './ui.js';
 import { controls, ideaCard, ideasFor, iso } from './screens.js';
 import { LEVELS, benchOf, levelCard } from './bench.js';
 
@@ -137,10 +137,25 @@ function restBlock(q) {
   ${slow.length ? `${sec('Too small for your traffic', 'Their lowest published result needs more than 8 weeks to show up.')}<section class="card qlist">${slow.join('')}</section>` : ''}`;
 }
 
+const NOTE = '<p class="fine qnote">Lifts are the lowest results other apps published, not a forecast. Changes to the same screen often don’t add up. One test at a time: each starts the Monday after the last one’s decision day, and the next B is built while the current test runs. The plan covers onboarding and paywall ideas only: not prices, the web funnel or retention after purchase.</p>';
+// the quarter page's content, also a block on the start page's board; there the answers about what you tried sit in place
+export function quarterBody(q, board) {
+  return `${headBlock(q)}${S.area === 'paywall' ? sec('Your level') + levelCard(q) : ''}${q.rows.length ? sec('The plan') : ''}${chainBlock(q)}${board ? answersInline(q) : answersBlock(q)}${restBlock(q)}${NOTE}`;
+}
+// on the board: what your team tried, whether one runs now and how long B takes, answered in the block
+function answersInline(q) {
+  const pool = poolOf(planOf({ ...S, goal: 'win' })), done = tried();
+  const rows = pool.map((r) => { const on = done.includes(r.id); return `<button class="ch${on ? ' on' : ''}" data-qtried="${r.id}" aria-pressed="${on}"><span>${r.t}</span><i>${on ? check : ''}</i></button>`; }).join('');
+  const run = done.map((id) => pool.find((r) => r.id === id)).filter(Boolean);
+  const opt = (id, t, on) => `<button class="ch rd${on ? ' on' : ''}" data-qrun="${id}" role="radio" aria-checked="${on}"><span>${t}</span><i></i></button>`;
+  return `${sec('What your team tried', done.length ? `${done.length} left out of the plan.${q.run ? ' The running one goes first.' : ''}` : 'Tap each one you tested, won or lost. It leaves the plan.')}
+  <section class="card chl">${rows}</section>
+  ${run.length ? `${sec('Is one of them running now?')}<section class="card chl" role="radiogroup">${run.map((r) => opt(r.id, r.t, S.qrun === r.id)).join('')}${opt('', 'No, they’re all finished', !S.qrun)}</section>` : ''}
+  ${seg('Time to build B', 'qbuild', [[1, 'A week'], [2, 'Two weeks'], [4, 'A month']])}`;
+}
 export function quarterScreen() {
   const q = quarterOf(), p = q.p0;
-  const note = '<p class="fine qnote">Lifts are the lowest results other apps published, not a forecast. Changes to the same screen often don’t add up. One test at a time: each starts the Monday after the last one’s decision day, and the next B is built while the current test runs. The plan covers onboarding and paywall ideas only: not prices, the web funnel or retention after purchase.</p>';
-  const main = `<main class="page" id="main">${headBlock(q)}${S.area === 'paywall' ? sec('Your level') + levelCard(q) : ''}${q.rows.length ? sec('The plan') : ''}${chainBlock(q)}${answersBlock(q)}${restBlock(q)}${note}<div class="spacer-peek mobile-only"></div></main>`;
+  const main = `<main class="page" id="main">${quarterBody(q)}<div class="spacer-peek mobile-only"></div></main>`;
   const pi = { ...p, thr: q.slow.some((r) => r.id === UI.idea) ? Infinity : 0 };   // the idea card: a listed test is sized to see its own low end
   if (wide()) {
     const extra = UI.overlay === 'idea' ? `<section class="float" role="dialog" aria-label="Idea details">${ideaCard(pi)}</section>` : '';
