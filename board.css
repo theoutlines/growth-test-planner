@@ -18,8 +18,9 @@ body.bw-on { overflow: hidden; }
 .bw-nh { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px 0 18px; cursor: grab; user-select: none; }
 .bw-node.lift .bw-nh { cursor: grabbing; }
 .bw-nh b { flex: 1; font-size: 16px; font-weight: 500; }
-.bw-nb { display: flex; flex-direction: column; gap: 16px; padding: 4px 20px 24px; }
-.bw-nb .heading h1 { font-size: 24px; line-height: 30px; }
+.bw-nb { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 4px 20px 16px; text-align: left; border-radius: 0 0 24px 24px; cursor: pointer; }
+.bw-nb:hover .bw-open { color: var(--w); }
+.bw-node:has(.bw-nb:hover) { box-shadow: 0 0 0 1px var(--s16), 0 16px 48px rgba(0,0,0,.35); }
 .bw-port { position: absolute; top: 20px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 6px; background: var(--bg); border: 2px solid var(--s24); pointer-events: none; opacity: 0; transition: opacity var(--duration-fast); }
 .bw-port.l { left: -6px; }
 .bw-port.r { right: -6px; }
@@ -73,14 +74,30 @@ body.bw-on { overflow: hidden; }
 .sp-g svg { width: 16px; height: 22px; }
 .sp-tag { font-size: 12px; line-height: 16px; padding: 4px 8px; border-radius: 8px; background: var(--s08); color: var(--t60); }
 
-/* phones: a card per block, a block opens in a sheet over the list */
+/* a block in short: the result that matters, the facts you plan around, then Open (owner, 2026-12-12) */
+.bw-big { font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -.01em; }
+.bw-sub { font-size: 14px; line-height: 20px; color: var(--t60); }
+.bw-fx, .bw-ls { display: flex; flex-direction: column; margin-top: 8px; }
+.bw-fx > span, .bw-ls > span { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--s08); font-size: 14px; line-height: 20px; }
+.bw-fx em, .bw-ls em { font-style: normal; color: var(--t60); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bw-fx b, .bw-ls b { flex: none; font-weight: 500; }
+.bw-open { display: flex; align-items: center; gap: 4px; align-self: flex-start; min-height: 44px; margin-bottom: -8px; font-size: 15px; color: var(--t75); }
+
+/* the whole block: a window over the board, left of the settings panel, which stays usable */
+.scrim.bw-ms { z-index: 29; }
+body.bw-on:has(.bw-win):not(:has(.modal)) .rail { z-index: 31; }   /* the panel stays lit and usable beside an open block */
+.bw-win { position: fixed; z-index: 30; top: 88px; bottom: 24px; left: calc((100vw - 380px) / 2); transform: translateX(-50%); width: min(640px, calc(100vw - 460px)); overflow-y: auto; overscroll-behavior: contain; border-radius: 24px; background: var(--sheet); box-shadow: var(--shadow-modal); animation: t-modal-in var(--duration-fast) var(--ease-smooth-out); }
+.bw-win .sheet-in { max-width: none; margin: 0; border-radius: 0; box-shadow: none; background: none; padding: 20px 24px 28px; }
+.bw-win .bw-shh { position: sticky; top: -20px; z-index: 1; margin: -20px -24px 0; padding: 16px 16px 12px 24px; background: var(--sheet); }
+.bw-on .float { z-index: 32; }
+
+/* phones: the same short cards in a list, a block opens in a sheet over it */
 .bw-lead { margin: 0; font-size: 16px; line-height: 24px; color: var(--t75); }
-.bw-card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; text-align: left; }
-.bw-ct { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.bw-ct b { font-size: 17px; font-weight: 500; }
-.bw-ct em { font-style: normal; font-size: 14px; line-height: 20px; color: var(--t60); }
-.bw-ct em b { font-size: inherit; color: var(--w); }
-.bw-ct em b.sp-acc { color: var(--acc); }
+.bw-card { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 14px 16px 8px; text-align: left; }
+.bw-ch { display: flex; align-items: center; gap: 10px; }
+.bw-ch b { font-size: 15px; font-weight: 500; color: var(--t75); }
+.bw-cb { display: flex; flex-direction: column; gap: 6px; }
+.bw-card .bw-big { font-size: 22px; line-height: 28px; }
 .bw-shh { display: flex; align-items: center; gap: 10px; }
 .bw-shh b { flex: 1; font-size: 18px; font-weight: 500; }
 .bw-sb { display: flex; flex-direction: column; gap: 16px; }

@@ -1,13 +1,14 @@
 // The start page: the whole planner as one board (owner, 2026-12-12: "this view should replace the separate screens").
-// Every block holds its full page: the test plan, the quarter, the comparison and reading a result. Nothing opens elsewhere.
+// A block shows only what matters most; clicking it opens the whole block in a window over the board, a sheet on phones
+// (owner, 2026-12-12: full blocks on the board made the desktop harder). Nothing opens on another page.
 // Wide screens: an endless board. Drag empty space to move it, pinch or Ctrl+wheel to zoom, like Figma; the logo and the
 // settings panel stay put over it. Lines join blocks that feed each other, port to port, in board coordinates, so moving,
 // zooming or dragging a block never breaks them.
-// Phones: one card per block; a tap opens the whole block in a sheet over the list, and closing it brings you back.
+// Phones: the same short cards in a list; a tap opens the whole block in a sheet over the list, and closing it brings you back.
 // First visit: your numbers come one question at a time (owner, 2026-12-11), then the blocks fill in.
 import { planOf, planTrial, PLAN_TYPES } from './math.js';
 import { S, UI, store, wide } from './state.js';
-import { G, I, SL, mtrack, seg, hasTrial, t1, top, summary, shareBtn } from './ui.js';
+import { G, I, SL, mtrack, seg, hasTrial, t1, top, summary, shareBtn, day, k100 } from './ui.js';
 import { testBody, controls, ideaCard, pricesCard, plansPick, mixBlock } from './screens.js';
 import { quarterOf, quarterBody } from './quarter.js';
 import { compareBody, peerPick } from './compare.js';
@@ -16,9 +17,9 @@ import { resultsBody, verdictBody, verdictOf } from './verdict.js';
 import { shareBody, planTones, resultTones } from './share.js';
 
 // ---------------------------------------------------------------- what this browser remembers of the board
-const SP = store.get('gtp:space') || {}, BV = store.get('gtp:board') || {};
-const B = { done: new Set(SP.done || []), pos: BV.pos || {}, view: BV.view || null, moved: !!BV.view, step: null, auto: {} };
-const keep = () => { store.set('gtp:space', { done: [...B.done] }); store.set('gtp:board', { pos: B.pos, view: B.view }); };
+const SP = store.get('gtp:space') || {}, BV = store.get('gtp:board2') || {};   // gtp:board held the wide full blocks' places
+const B = { done: new Set(SP.done || []), pos: BV.pos || {}, view: BV.view || null, moved: !!BV.view, step: null, row2: 360 };
+const keep = () => { store.set('gtp:space', { done: [...B.done] }); store.set('gtp:board2', { pos: B.pos, view: B.view }); };
 
 // ---------------------------------------------------------------- your numbers, one question at a time
 const KEY = () => (S.area === 'paywall' ? { people: 'views30', starts: 'trial30', paid: 'paid30' } : { people: 'users30', starts: 'otrial30', paid: 'opaid30' });
@@ -85,9 +86,10 @@ export function boardClick(el, render) {
 // ---------------------------------------------------------------- the blocks
 const NODES = [['test', G.plan, 'Plan a test'], ['quarter', G.quarter, 'Plan a quarter'], ['compare', G.compare, 'Apps like yours'], ['read', G.read, 'Read a finished test']];
 const LINKS = [['test', 'quarter'], ['compare', 'quarter']];   // the test's size feeds the quarter; your level sets the quarter's goal
-const W = 480, GAP = 80;
-const DEF = { test: [0, 0], quarter: [W + GAP, 0], compare: [2 * (W + GAP), 0] };
-const posOf = (id) => B.pos[id] || DEF[id] || [2 * (W + GAP), B.auto.read ?? 900];
+const W = 400, GAP = 80;
+// two by two: the test and the quarter it feeds on top, your level under the test, reading a result under the quarter
+const DEF = { test: [0, 0], quarter: [W + GAP, 0], compare: [0, null], read: [W + GAP, null] };
+const posOf = (id) => B.pos[id] || [DEF[id][0], DEF[id][1] ?? B.row2];
 function bodyOf(id, p) {
   if (id === 'test') return testBody(p);
   if (id === 'quarter') return quarterBody(quarterOf(), true);
@@ -98,21 +100,35 @@ function bodyOf(id, p) {
   const v = UI.readShow && verdictOf(p);
   return v ? verdictBody(p, v, true) : resultsBody(p);
 }
-// a block's one line on a phone card, so you know which one to open
-const SUM = {
-  test: (p) => `<b class="sp-acc">+${t1(p.thr)}%</b> or more in ${S.weeks} weeks`,
-  quarter: () => { const q = quarterOf(); return q.rows.length ? `<b>${plural(q.rows.length, 'test')}</b> fit before ${q.by.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : 'No test fits this quarter'; },
-  compare: () => { const b = S.area === 'paywall' && S.bcat && S.breg && benchOf(); return S.area !== 'paywall' ? 'For paywalls' : b ? `<b>Level ${b.lv + 1}</b> of 5 among ${peerName()}` : 'Two taps to see where you stand'; },
-  read: () => 'Put in what each version got',
+// what a block shows on the board and on a phone card: the one result that matters and the facts you plan around
+const mmmd = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const facts = (rows) => `<span class="bw-fx">${rows.map(([k, v]) => `<span><em>${k}</em><b>${v}</b></span>`).join('')}</span>`;
+const short = (big, sub, more = '') => `<span class="bw-big">${big}</span>${sub ? `<span class="bw-sub">${sub}</span>` : ''}${more}`;
+const CARD = {
+  test: (p) => short(`Catches <span class="sp-acc">+${t1(p.thr)}%</span> or more`, `${plural(S.weeks, 'week')} of traffic, decided on ${p.metricName}`,
+    facts([['Decision day', day(p.decideDate)], ['People per version', k100(p.perVersion)]])),
+  quarter: () => {
+    const q = quarterOf(); if (!q.rows.length) return short('No test fits this quarter', 'Pick a later date or more traffic.');
+    const win = q.reach ? `${q.wins === 1 ? 'One win' : plural(q.wins, 'win')} can make +${q.goal}%` : `Not enough for +${q.goal}% by then`;
+    return short(`${plural(q.rows.length, 'test')} fit before ${mmmd(q.by)}`, win,
+      `<span class="bw-ls">${q.rows.slice(0, 3).map((r, i) => `<span><em>${i + 1}. ${r.t}</em><b>+${r.lo}%</b></span>`).join('')}</span>`);
+  },
+  compare: () => {
+    if (S.area !== 'paywall') return short('For paywalls', 'Levels come from published paywall results.');
+    const b = S.bcat && S.breg && benchOf();
+    return b ? short(`Level <span class="sp-acc">${b.lv + 1}</span> of 5`, `Among ${peerName()}`) : short('Where do you stand?', 'Pick the kind of app and the region: two taps.');
+  },
+  read: (p) => { const v = UI.readShow && verdictOf(p); return v ? short(v.title, v.sub) : short('Finished a test?', 'Put in what each version got and read the result.'); },
 };
+const card = (id, p) => CARD[id](p) + `<span class="bw-open">Open${I.chev}</span>`;
 const port = (side) => `<i class="bw-port ${side}" aria-hidden="true"></i>`;
 function node([id, g, t], p, ready) {
   const [x, y] = posOf(id), wait = !ready && id !== 'read';
   return `<section class="bw-node${wait ? ' wait' : ''}${B.front === id ? ' front' : ''}" data-node="${id}" style="left:${x}px;top:${y}px;width:${W}px">
     <header class="bw-nh" data-drag="${id}">${port('l')}<span class="sp-g">${g}</span><b>${t}</b>${wait ? '<span class="sp-tag">Fills in when your numbers are in</span>' : ''}${port('r')}</header>
-    <div class="bw-nb" data-live="node-${id}"${wait ? ' inert' : ''}>${bodyOf(id, p)}</div></section>`;
+    <button class="bw-nb" data-bopen="${id}" data-live="node-${id}"${wait ? ' inert' : ''}>${card(id, p)}</button></section>`;
 }
-// the starting view: the first two blocks fill the space left of the panel
+// the starting view: all four blocks in the space left of the panel
 function view0() {
   const avail = innerWidth - 400, z = Math.max(0.5, Math.min(1, (avail - 80) / (2 * W + GAP)));
   return { x: 40, y: 96, z: Math.round(z * 100) / 100 };
@@ -129,17 +145,18 @@ export function boardScreen() {
     const plans = UI.overlay === 'prices' ? `<div class="half plans"><section class="card plans-panel" role="dialog" aria-label="Plans">${pricesCard()}</section></div>` : '';
     const settings = ready ? `<section class="card bw-set"><div class="bw-sh"><b>Your test</b><span class="bw-k">Change any number, every block follows</span></div>${controls()}</section>` : hello() + stepper();
     const rail = `<aside class="rail${plans ? ' split' : ''}" id="rail">${plans ? `<div class="half">${settings}</div>${plans}` : settings}</aside>`;
+    const open = ready && UI.bnode && NODES.find((n) => n[0] === UI.bnode);
+    const win = open ? `<div class="scrim bw-keep bw-ms" data-bclose></div>${full(open, p, 'bw-win')}` : '';
     const zoom = `<div class="bw-zoom" role="toolbar" aria-label="Board view"><button data-bzoom="-1" aria-label="Zoom out">${I.minus}</button><span class="bw-zl" data-zl>${Math.round(v.z * 100)}%</span><button data-bzoom="1" aria-label="Zoom in">${PLUS}</button><button class="bw-fit" data-bfit>Show all</button></div>`;
     return top() + `<div class="bw-view" id="bwv" style="${gridStyle(v)}"><div class="bw-layer" style="${layerStyle(v)}"><svg class="bw-wires" aria-hidden="true"></svg>${NODES.map((n) => node(n, p, ready)).join('')}</div></div>`
-      + zoom + (ready ? `<button class="share-float bw-share" data-go="share">${I.share}<span>Share plan</span></button>` : '') + rail + float + shareModal(p);
+      + zoom + (ready ? `<button class="share-float bw-share" data-go="share">${I.share}<span>Share plan</span></button>` : '') + win + rail + float + shareModal(p);
   }
   // phones: the questions, then a card per block; a block opens in a sheet over the list
-  const cards = NODES.map(([id, g, t]) => `<button class="card bw-card" data-bopen="${id}"><span class="sp-g">${g}</span><span class="bw-ct"><b>${t}</b><em data-live="sum-${id}">${SUM[id](p)}</em></span>${I.chev}</button>`).join('');
+  const cards = NODES.map(([id, g, t]) => `<button class="card bw-card" data-bopen="${id}"><span class="bw-ch"><span class="sp-g">${g}</span><b>${t}</b></span><span class="bw-cb" data-live="sum-${id}">${card(id, p)}</span></button>`).join('');
   const main = `<main class="page bw-list" id="main">${ready ? `<p class="bw-lead">Here is your plan. Tap a block to open it.</p>${cards}` : hello() + stepper()}<div class="spacer-peek mobile-only"></div></main>`;
   const open = ready && UI.bnode && NODES.find((n) => n[0] === UI.bnode);
   const keepCls = UI.overlay ? ' bw-keep' : '';
-  const sheet = open ? `<div class="scrim${keepCls}" data-bclose></div><div class="sheet bw-sheet${keepCls}" id="bsheet" role="dialog" aria-label="${open[2]}"><div class="sheet-in"><span class="grab"></span>
-    <div class="bw-shh"><span class="sp-g">${open[1]}</span><b>${open[2]}</b><button class="icon-btn" data-bclose aria-label="Close">${I.x}</button></div><div class="bw-sb" data-live="node-${open[0]}">${bodyOf(open[0], p)}</div></div></div>` : '';
+  const sheet = open ? `<div class="scrim${keepCls}" data-bclose></div>${full(open, p, 'sheet bw-sheet' + keepCls)}` : '';
   let over = '';
   if (UI.overlay === 'edit') over = `<div class="scrim bw-up" data-close></div><div class="sheet bw-up" id="sheet"><div class="sheet-in"><span class="grab"></span><button class="sumrow" data-close aria-label="Close"><span><small>Your test</small><em>${summary(p)}</em></span><span class="icon-btn">${I.down}</span></button>${controls()}</div></div>`;
   else if (UI.overlay === 'idea') over = `<div class="scrim bw-up" data-close></div><div class="sheet bw-up"><div class="sheet-in text"><span class="grab"></span>${ideaCard(p)}</div></div>`;
@@ -147,6 +164,11 @@ export function boardScreen() {
   else over = shareModal(p);
   const peek = ready ? `<div class="peek"><div><span class="grab"></span><button class="sumrow" data-overlay="edit" aria-label="Change your test"><span><small>Your test</small><em data-live="peek">${summary(p)}</em></span></button></div></div>` : '';
   return top(ready ? shareBtn : '') + main + peek + sheet + over;
+}
+// the whole block: a window over the board on wide screens, a sheet on phones; the settings panel stays usable beside it
+function full([id, g, t], p, cls) {
+  return `<div class="${cls}" id="bsheet" role="dialog" aria-label="${t}"><div class="sheet-in">${cls.startsWith('sheet') ? '<span class="grab"></span>' : ''}
+    <div class="bw-shh"><span class="sp-g">${g}</span><b>${t}</b><button class="icon-btn" data-bclose aria-label="Close">${I.x}</button></div><div class="bw-sb" data-live="full-${id}">${bodyOf(id, p)}</div></div></div>`;
 }
 // sharing the plan or the result: a modal over the board, a sheet on phones
 function shareModal(p) {
@@ -162,7 +184,7 @@ function shareModal(p) {
 // links from inside a block that used to open another page: on the board they open or point at the block instead
 const STEP_PAGES = ['area', 'traffic', 'starts', 'conv', 'trial', 'tried', 'running', 'build', 'peer'];
 export function boardGo(r, arg, render) {
-  const show = (id, sel) => { UI.overlay = null; if (wide()) { render(); focusNode(id, sel); } else { UI.bnode = id; render(); if (sel) requestAnimationFrame(() => document.querySelector(`#bsheet ${sel}`)?.scrollIntoView({ block: 'start' })); } };
+  const show = (id, sel) => { UI.overlay = null; UI.bnode = id; render(); if (sel) requestAnimationFrame(() => document.querySelector(`#bsheet ${sel}`)?.scrollIntoView({ block: 'start' })); };
   if (r === 'share' || r === 'share-result') { UI.overlay = r; render(); return true; }
   if (r === 'test') return show('test'), true;
   if (r === 'quarter' || r === 'qstart' || r === 'qedit') return show('quarter', r === 'qedit' ? '.chl' : ''), true;
@@ -205,14 +227,8 @@ function fit() {
   const a = area(), pad = 40, z = Math.max(ZMIN, Math.min(1, (a.r - a.l - 2 * pad) / (bx.r - bx.l), (a.b - a.t - 2 * pad) / (bx.b - bx.t)));
   setView({ x: a.l + (a.r - a.l - (bx.r - bx.l) * z) / 2 - bx.l * z, y: a.t + pad - bx.t * z, z });
 }
-// bring a block into view, near the top left, at a readable size, and flash it (or the part a link points at)
-function focusNode(id, sel) {
-  const n = document.querySelector(`.bw-node[data-node="${id}"]`); if (!n) return;
-  const z = Math.max(B.view.z, 0.75), t = sel && n.querySelector(sel), dy = t ? t.offsetTop + n.querySelector('.bw-nb').offsetTop - 24 : 0;
-  setView({ x: 40 - n.offsetLeft * z, y: 96 - (n.offsetTop + dy) * z, z });
-  flash(t || n);
-}
-export function boardShow(el) { const n = el?.closest('.bw-node'); if (n) focusNode(n.dataset.node, '.' + [...el.classList][0]); else if (el) el.scrollIntoView({ block: 'center' }); }
+// after an idea sets the change to catch: show that part of the open block
+export function boardShow(el) { if (!el) return; el.scrollIntoView({ block: 'center' }); flash(el); }
 function flash(el) { if (!el) return; el.classList.remove('bw-flash'); void el.offsetWidth; el.classList.add('bw-flash'); setTimeout(() => el.classList.remove('bw-flash'), 1000); }
 
 // the lines: from the side of one block that faces the other, port to port, drawn in board coordinates
@@ -235,8 +251,9 @@ export function boardAfter(changed) {
   document.body.classList.toggle('bw-on', wide());
   if (!wide()) { document.documentElement.style.overflow = document.querySelector('.scrim') ? 'hidden' : ''; return; }
   document.documentElement.style.overflow = 'hidden';
-  const cmp = document.querySelector('.bw-node[data-node="compare"]'), rd = document.querySelector('.bw-node[data-node="read"]');
-  if (cmp && rd && !B.pos.read) { const [cx, cy] = posOf('compare'); B.auto.read = cy + cmp.offsetHeight + GAP; rd.style.top = B.auto.read + 'px'; rd.style.left = cx + 'px'; }
+  const h = (id) => document.querySelector(`.bw-node[data-node="${id}"]`)?.offsetHeight || 0;   // the second row sits under the taller of the first
+  B.row2 = Math.max(h('test'), h('quarter')) + GAP;
+  for (const id of ['compare', 'read']) { const n = !B.pos[id] && document.querySelector(`.bw-node[data-node="${id}"]`); if (n) n.style.top = B.row2 + 'px'; }
   wires();
   if (!ro && 'ResizeObserver' in window) ro = new ResizeObserver(() => { if (document.querySelector('.bw-node')) boardAfter(); });
   document.querySelectorAll('.bw-node').forEach((n) => { if (!n._ro) { n._ro = true; ro?.observe(n); } });
@@ -290,7 +307,7 @@ let gz = null;
 document.addEventListener('gesturestart', (e) => { if (!onBoard(e)) return; e.preventDefault(); gz = { z: B.view.z }; });
 document.addEventListener('gesturechange', (e) => { if (!gz) return; e.preventDefault(); zoomAt(gz.z * e.scale, e.clientX, e.clientY); });
 document.addEventListener('gestureend', () => { gz = null; });
-// keys: hold Space to drag, Ctrl/Cmd + and - to zoom, 0 for 100%, 1 to show everything; Escape closes an open block on phones
+// keys: hold Space to drag, Ctrl/Cmd + and - to zoom, 0 for 100%, 1 to show everything; Escape closes an open block
 const typing = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
 document.addEventListener('keydown', (e) => {
   if (!document.getElementById('bwv') && !document.getElementById('bsheet')) return;
